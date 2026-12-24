@@ -11,8 +11,9 @@ transmitter and the switching for the 5 V supplies behind the displays.
   `firmware/schematics/schematic-tx-levelshift-npn.svg`.) Wiring diagrams:
   `schematic-gateway-433.svg`, `schematic-gateway-ahct1g125.svg`,
   `schematic-tx-levelshift-ahct125.svg` in `firmware/schematics/`.
-- **Outlets:** two switched outlets (the 60 A supply and its companion) driven by the learned
-  433 codes; the gateway switches them on for a locate and off after three idle hours.
+- **Outlets:** two switched outlets driven by the learned 433 codes — the 60 A supply and its
+  15 A companion (the 60 A is likely to be changed to a 15 A as well). The gateway switches
+  them on for a locate and off after three idle hours.
 - **Status:** `GET /status` on the gateway reports receivers, last locate, and whether the outlets
   are on. Rail sensing is not fitted (GPIO 34 is left free for it).
 
