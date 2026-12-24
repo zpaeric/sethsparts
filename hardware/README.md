@@ -9,8 +9,9 @@ fabrication files where archived) plus a README; the matching firmware lives und
 | RowColDisplay — ESP32 + two TM1637 displays for the racks | `rowcol-display/` | `firmware/bin_display/` |
 | Seven-segment display for each cabinet | — (off-the-shelf ESP32 + TM1637) | `firmware/bin_display/` |
 
-The LED controller is a pair of off-the-shelf Adafruit Feather RP2040 Scorpio boards running
-CircuitPython; its code is `led-controller/scorpio-firmware/code.py`.
+Two LED Controller boards are in service (one driving channels 0–3, one channels 4–5);
+both run CircuitPython. Its firmware, `led-controller/scorpio-firmware/code.py`, is not in
+this repository yet.
 
 Not in this repo: the trailer-backup boards (including its four-WS2812 readout) — a different
 project that happens to share the folder.
