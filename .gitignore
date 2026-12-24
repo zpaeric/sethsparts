@@ -17,3 +17,10 @@ data/
 # clone should get the code, not somebody else's inventory.
 docs/parts_review.xlsx
 docs/clarification_workstream.md
+
+# Editor/agent safety copies and run logs: never part of the app.
+*.bak
+*.bak-*
+*.before-*
+db.sqlite3.*
+server.log

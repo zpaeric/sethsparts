@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handle labels — container #{{ container.number }}</title>
+<style>
+  @page { size: 4in 1in; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff; color: #000;
+               font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+
+  /* one label = one page; the Zebra's stock must be set to 4 x 1 in */
+  .label { width: 4in; height: 1in; margin: 0 auto; box-sizing: border-box;
+           display: flex; align-items: center;
+           padding: 0 0.1in; overflow: hidden;
+           page-break-after: always; break-after: page; }
+  .label:last-of-type { page-break-after: auto; break-after: auto; }
+
+  .left { flex: none; width: 1.15in; }
+  .ordinal { font-size: 44pt; font-weight: 800; line-height: 0.85; letter-spacing: -0.02em; }
+  .where { font-size: 8pt; color: #333; margin-top: 0.03in; white-space: nowrap; }
+
+  .right { flex: 1; display: flex; flex-direction: column;
+           align-items: center; justify-content: center; }
+  .right img { height: 0.5in; max-width: 2.45in; }
+  .code { font-size: 7pt; color: #333; margin-top: 0.02in; letter-spacing: 0.05em; }
+
+  .note { padding: 10px 14px; font-size: 0.9rem; }
+  .note p { margin: 0.35rem 0; }
+  .note .muted { color: #666; }
+
+  @media screen { .label { border: 1px dashed #bbb; margin: 10px 0 0 10px; } }
+  @media print { .note { display: none; } }
+</style>
+</head>
+<body>
+<div class="note">
+  <p><strong>Container #{{ container.number }}{% if container.name %} — {{ container.name }}{% endif %}</strong>
+     · {{ labels|length }} handle label{{ labels|length|pluralize }}, 1 × 4 in each.</p>
+  <p class="muted">Print at 100% with the Zebra's stock set to 4 × 1 in. The big number is the
+     drawer's ordinal — the same pair the bin display shows. The small line is the drawer's
+     position, and the barcode is its drawer code, so a scan from the handle opens the drawer.</p>
+  {% if missing_barcodes %}
+  <p class="muted">⚠ {{ missing_barcodes }} drawer{{ missing_barcodes|pluralize }} ha{{ missing_barcodes|pluralize:"s,ve" }} no barcode registered yet — those labels print without one.</p>
+  {% endif %}
+</div>
+
+{% for l in labels %}
+<div class="label">
+  <div class="left">
+    <div class="ordinal">{{ l.ordinal }}</div>
+    <div class="where">{{ l.drawer.label }}</div>
+  </div>
+  <div class="right">
+    {% if l.barcode_uri %}
+      <img src="{{ l.barcode_uri }}" alt="{{ l.barcode }}">
+      <div class="code">{{ l.barcode }}</div>
+    {% endif %}
+  </div>
+</div>
+{% empty %}
+<div class="note"><p>This container has no drawers to label.</p></div>
+{% endfor %}
+</body>
+</html>

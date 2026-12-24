@@ -8,7 +8,13 @@ from django.test import TestCase
 from django.urls import reverse
 
 from inventory.models import Part
-from inventory.search import build_search_query, expand_terms
+from inventory.search import (
+    build_search_query,
+    expand_terms,
+    find_similar_parts,
+    numeric_equivalents,
+    soundex,
+)
 
 from .factories import make_category, make_part, make_user
 
@@ -143,3 +149,99 @@ class PartsSearchViewTests(TestCase):
     def test_synonym_expansions_are_surfaced_for_the_ui(self):
         resp = self.client.get(reverse("inventory:parts_search"), {"q": "display"})
         self.assertIn("tft", resp.context["matched_extra_terms"])
+
+
+class NumericEquivalenceTests(TestCase):
+    """A fraction and its decimal are the same size: 3/4 is 0.75, 1-1/4 is 1.25.
+    Parts get named with whichever spelling the label used, so search accepts both."""
+
+    def test_fraction_expands_to_decimals(self):
+        self.assertEqual(numeric_equivalents("3/4"), [".75", "0.75"])
+
+    def test_decimal_expands_to_fractions(self):
+        self.assertEqual(numeric_equivalents("1.25"), ["1 1/4", "1-1/4"])
+
+    def test_leading_zero_is_optional_in_the_query(self):
+        self.assertIn("0.75", numeric_equivalents(".75"))
+
+    def test_whole_numbers_do_not_expand(self):
+        self.assertEqual(numeric_equivalents("8"), [])
+
+    def test_sizes_and_threads_are_not_read_as_arithmetic(self):
+        for query in ("M3x8", "M1.25", "#6-32", "M2.5"):
+            self.assertEqual(numeric_equivalents(query), [], query)
+
+    def test_searching_a_fraction_finds_the_decimal_part(self):
+        make_part(name="WASHER 0.75 IN SS")
+        self.assertEqual(Part.objects.filter(build_search_query("3/4")).count(), 1)
+
+    def test_searching_a_decimal_finds_the_fraction_part(self):
+        make_part(name="WASHER 3/4 IN SS")
+        self.assertEqual(Part.objects.filter(build_search_query("0.75")).count(), 1)
+
+    def test_searching_a_decimal_finds_a_hyphenated_mixed_number(self):
+        make_part(name="WASHER 1-1/4 IN")
+        self.assertEqual(Part.objects.filter(build_search_query("1.25")).count(), 1)
+
+    def test_searching_a_decimal_finds_a_spaced_mixed_number(self):
+        make_part(name="WASHER 1 1/4 IN")
+        self.assertTrue(Part.objects.filter(build_search_query("1.25")).exists())
+
+    def test_a_metric_thread_still_matches_only_itself(self):
+        make_part(name="SCREW M8 ZNC")
+        make_part(name="SCREW M8.5 ZNC")
+        self.assertEqual(Part.objects.filter(build_search_query("M8")).count(), 2)
+
+
+class SimilarNameTests(TestCase):
+    """When a search finds nothing, offer names that are one typo away.
+
+    Soundex alone would drag in MOLEX for MILLS (both M420), so edit distance
+    gates the candidates and Soundex only improves the ranking."""
+
+    def test_soundex_codes(self):
+        self.assertEqual(soundex("Mills"), "M420")
+        self.assertEqual(soundex("Miles"), "M420")
+        self.assertEqual(soundex("Miller"), "M460")
+
+    def test_a_typo_finds_the_name(self):
+        hit = make_part(name="RESISTOR 10K 0.25W")
+        make_part(name="CAPACITOR 100UF")
+        found = find_similar_parts("resister")
+        self.assertIn(hit, found)
+
+    def test_a_different_name_that_sounds_alike_is_kept_out(self):
+        # MOLEX has the same Soundex as MILLS but is three edits away
+        make_part(name="MILLER WASHER")
+        make_part(name="MILES WASHER")
+        make_part(name="MOLEX CONNECTOR")
+        names = [p.name for p in find_similar_parts("mills")]
+        self.assertIn("MILLER WASHER", names)
+        self.assertIn("MILES WASHER", names)
+        self.assertNotIn("MOLEX CONNECTOR", names)
+
+    def test_short_numeric_queries_produce_nothing(self):
+        make_part(name="M3 SCREW")
+        self.assertEqual(find_similar_parts("m3"), [])
+        self.assertEqual(find_similar_parts("10k"), [])
+
+    def test_an_exact_result_suppresses_the_fallback(self):
+        make_part(name="RESISTOR 10K")
+        resp = self.client_get("resistor")
+        self.assertEqual(resp.context["similar_parts"], [])
+
+    def test_the_fallback_appears_when_nothing_matches(self):
+        make_part(name="RESISTOR 10K")
+        resp = self.client_get("resister")
+        self.assertEqual(list(resp.context["parts"]), [])
+        self.assertTrue(resp.context["similar_parts"])
+
+    def client_get(self, query):
+        from django.urls import reverse
+
+        user = make_user()
+        from django.test import Client
+
+        client = Client()
+        client.force_login(user)
+        return client.get(reverse("inventory:parts_search"), {"q": query})

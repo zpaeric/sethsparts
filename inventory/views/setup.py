@@ -199,12 +199,23 @@ def setup_lights(request):
     site = _site()
     if request.method == "POST":
         action = request.POST.get("action")
-        site.led_controller_url = _clean_url(request.POST.get("led_controller_url"))
-        site.led_controller_key = (request.POST.get("led_controller_key") or "").strip()
+        # Only write these when the controller form is the one that was submitted.
+        # This page carries several forms, and writing on every POST meant pressing
+        # "Remove" on a mapping silently blanked the address -- see
+        # test_bin_display.LightsStepKeepsItsAddressesTests.
+        if "led_controller_url" in request.POST:
+            site.led_controller_url = _clean_url(request.POST.get("led_controller_url"))
+            site.led_controller_key = (request.POST.get("led_controller_key") or "").strip()
+        if "bin_display_url" in request.POST:
+            site.bin_display_url = _clean_url(request.POST.get("bin_display_url"))
+            site.bin_display_key = (request.POST.get("bin_display_key") or "").strip()
         site.save()
 
         if action == "test":
             ok, detail = _test_led_controller()
+            (messages.success if ok else messages.error)(request, detail)
+        elif action == "test_display":
+            ok, detail = _test_bin_display()
             (messages.success if ok else messages.error)(request, detail)
         elif action == "add_mapping":
             _add_led_mapping(request)
@@ -213,6 +224,11 @@ def setup_lights(request):
         elif action == "push_strips":
             ok, detail = _push_strip_map()
             (messages.success if ok else messages.error)(request, detail)
+            if ok:
+                # Brightness and colour live in the controller's RAM, so pushing the strips
+                # after a board reset is the natural moment to put them back too.
+                d_ok, d_detail = _push_led_defaults()
+                (messages.success if d_ok else messages.error)(request, d_detail)
         elif action == "clear_mappings":
             count = DrawerLedSegment.objects.count()
             DrawerLedSegment.objects.all().delete()
@@ -227,6 +243,16 @@ def setup_lights(request):
             return redirect(wizard.next_step_after(wizard.LIGHTS.key).url_name)
         return redirect("inventory:setup_lights")
 
+    # A GET so the answer survives: every action on this page ends in a redirect, and
+    # the answer is a table of every display rather than a one-line message.
+    display_status = display_status_error = None
+    if request.GET.get("check"):
+        from .lights import fetch_bin_display_status
+
+        display_status, display_status_error = fetch_bin_display_status()
+        if display_status is None and display_status_error is None:
+            display_status_error = "No display address set yet."
+
     return render(
         request,
         "inventory/setup/lights.html",
@@ -235,6 +261,9 @@ def setup_lights(request):
             wizard.LIGHTS,
             configured=hardware_config.has_leds(),
             source=hardware_config.led_source(),
+            display_source=hardware_config.bin_display_source(),
+            display_status=display_status,
+            display_status_error=display_status_error,
             mappings=DrawerLedSegment.objects.select_related("drawer__container").order_by("led_strip", "led_start_index"),
             drawers=Drawer.objects.select_related("container").order_by("container__number", "label"),
             strips=_strip_rows(),
@@ -299,6 +328,36 @@ def _save_strip_channels(request):
         saved += 1
     if saved or cleared:
         messages.success(request, f"Recorded {saved} strip channel{'s' if saved != 1 else ''}.")
+
+
+def _push_led_defaults() -> tuple[bool, str]:
+    """Send the remembered brightness and colour back to the controller.
+
+    Both live in the controller's RAM only, so a board reset silently loses them and the
+    cabinets come back at full brightness. Pushing the strip map is already what the owner
+    does after touching the hardware, so the defaults ride along with it.
+    """
+    import requests
+
+    site = SiteSettings.load()
+    url = hardware_config.led_url()
+    if not url:
+        return False, "No LED controller address set yet."
+
+    payload = {"brightness": site.led_brightness / 100}
+    color = site.led_default_color or ""
+    if color.startswith("#") and len(color) == 7:
+        try:
+            payload["color"] = [int(color[i : i + 2], 16) for i in (1, 3, 5)]
+        except ValueError:
+            pass
+    headers = {"X-Api-Key": hardware_config.led_key()} if hardware_config.led_key() else {}
+    try:
+        response = requests.post(f"{url}/set_defaults", json=payload, headers=headers, timeout=10)
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        return False, f"Couldn't send brightness and color back: {exc}"
+    return True, f"Also set brightness to {site.led_brightness}%."
 
 
 def _push_strip_map() -> tuple[bool, str]:
@@ -366,6 +425,28 @@ def _test_led_controller() -> tuple[bool, str]:
     if strips:
         return True, f"Controller is up. Strips it knows about: {', '.join(strips)}."
     return True, "Controller is up, but it has no strips configured yet — add them on the Pi."
+
+
+def _test_bin_display() -> tuple[bool, str]:
+    """Send a number you can actually watch appear on the 7-segment display: 8 in the bin pair.
+
+    A success here means the ESP32 gateway answered, which is genuinely useful — it proves
+    the address, the board and its WiFi are all right. It does **not** prove a display lit
+    up: ESP-NOW is one-way and has no acknowledgement to wait for, and the gateway replies
+    200 whether or not any receiver is listening. The message says which of those two
+    things was tested.
+    """
+    from .lights import push_bin_display
+
+    sent, error = push_bin_display(8)
+    if error:
+        return False, f"Couldn't reach the bin display: {error}"
+    if not sent:
+        return False, "No bin display address set yet."
+    return True, (
+        "Sent 8 — a display should show .08 in its right pair, with the left pair blank. "
+        "(The gateway answered; it cannot confirm a display received it.)"
+    )
 
 
 # --- Step 4: flash the LED controller's board ------------------------------

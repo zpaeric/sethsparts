@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import render
-from ..search import build_search_query, expand_terms
+from ..search import build_search_query, expand_terms, find_similar_parts, numeric_equivalents
 
 from ..models import (
     Category,
@@ -20,6 +20,17 @@ from ..models import (
 @login_required
 def parts_search(request):
     query = (request.GET.get("q") or "").strip()
+    if query:
+        # A search counts as activity for the LED outlet's idle timer. In a thread, so a
+        # master that is offline cannot add its timeout to every search.
+        import threading
+
+        from .lights import notify_activity
+
+        threading.Thread(target=notify_activity, daemon=True).start()
+    # "narrow these results": extra words ANDed onto the current search, so a broad hit
+    # list can be refined without retyping the whole query.
+    within = (request.GET.get("within") or "").strip()
     category_id = request.GET.get("category") or ""
     manufacturer = request.GET.get("manufacturer") or ""
     has_docs = request.GET.get("has_docs") or ""
@@ -27,8 +38,9 @@ def parts_search(request):
     parts = Part.objects.select_related("category")
     matched_extra_terms = []
     if query:
-        matched_extra_terms = expand_terms(query)
-        parts = parts.filter(build_search_query(query))
+        combined = f"{query} {within}".strip()
+        matched_extra_terms = sorted(set(expand_terms(combined)) | set(numeric_equivalents(combined)))
+        parts = parts.filter(build_search_query(query, within))
     if category_id:
         parts = parts.filter(category_id=category_id)
     if manufacturer:
@@ -48,13 +60,18 @@ def parts_search(request):
     parts = list(parts[:150])
     _attach_thumbnails(parts)
 
+    # nothing found: offer the closest names instead of a dead end
+    similar_parts = find_similar_parts(query or within) if (query or within) and not parts else []
+
     return render(
         request,
         "inventory/parts_search.html",
         {
             "query": query,
             "parts": parts,
+            "similar_parts": similar_parts,
             "matched_extra_terms": matched_extra_terms,
+            "within": within,
             "categories": Category.objects.all(),
             "manufacturers": manufacturers,
             "selected_category": category_id,

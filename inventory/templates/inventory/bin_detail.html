@@ -22,15 +22,92 @@
   {% endif %}
 </div>
 
+  <div class="card no-print">
+    <h2>Add stock to this bin</h2>
+    <form method="post" action="{% url 'inventory:add_stock_to_bin' bin.pk %}">
+      {% csrf_token %}
+      <p>
+        <label class="muted">Part</label>
+        <input type="text" name="part_name" list="bin-part-names" autocomplete="off"
+               placeholder="Type a name — an existing part is reused">
+        <datalist id="bin-part-names">
+          {% for n in part_names %}<option value="{{ n }}">{% endfor %}
+        </datalist>
+      </p>
+      <p>
+        <label class="muted">Category</label>
+        <select name="category">
+          <option value="">— none —</option>
+          {% for c in categories %}
+            <option value="{{ c.pk }}" {% if c.name == suggested_category %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+        {% if suggested_category %}<span class="muted">defaults to what this bin mostly holds</span>{% endif %}
+      </p>
+      <p>
+        <label class="muted">Quantity</label>
+        <input type="number" name="quantity" min="0" style="width:6rem" required
+               placeholder="how many?">
+      </p>
+      {% if sub_bins %}
+      <p>
+        <label class="muted">Where in the bin</label>
+        <select name="sub_bin">
+          <option value="">not specified</option>
+          {% for sb in sub_bins %}<option value="{{ sb.pk }}">{{ sb.label }}</option>{% endfor %}
+        </select>
+      </p>
+      {% endif %}
+      <p><button class="btn" type="submit">Add to bin {{ bin.bin_number }}</button></p>
+    </form>
+  </div>
+
 <div class="card">
   <h2>Contents ({{ stock_items|length }})</h2>
   {% if stock_items %}
   <table>
-    <tr><th>Part</th><th>Qty</th></tr>
+    <tr><th>Part</th><th>Where</th><th>Qty</th><th>Copy to bin</th></tr>
     {% for si in stock_items %}
     <tr>
       <td><a href="{% url 'inventory:part_detail' si.part.pk %}">{{ si.part.name }}</a></td>
-      <td>{{ si.quantity_label }}</td>
+      <td>
+        {% if sub_bins %}
+        <form method="post" action="{% url 'inventory:set_stock_sub_bin' si.pk %}"
+              style="display:flex;gap:4px;align-items:center;margin:0">
+          {% csrf_token %}
+          <select name="sub_bin" aria-label="Where in this bin">
+            <option value="">— whole bin —</option>
+            {% for sb in sub_bins %}
+              <option value="{{ sb.pk }}" {% if si.sub_bin_id == sb.pk %}selected{% endif %}>{{ sb.label }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn secondary" type="submit">Save</button>
+        </form>
+        {% else %}
+          {{ si.sub_location_label|default:"—" }}
+        {% endif %}
+      </td>
+      <td>
+        <form method="post" action="{% url 'inventory:set_stock_quantity' si.pk %}"
+              style="display:flex;gap:4px;align-items:center;margin:0">
+          {% csrf_token %}
+          <input type="number" name="quantity" min="0"
+                 value="{{ si.quantity|default_if_none:'' }}" style="width:5rem"
+                 aria-label="Quantity">
+          <button class="btn secondary" type="submit">Save</button>
+        </form>
+      </td>
+      <td>
+        {% if si.bin_number %}
+        <form method="post" action="{% url 'inventory:copy_stock_to_bin' si.pk %}"
+              style="display:flex;gap:4px;align-items:center;margin:0">
+          {% csrf_token %}
+          <input type="number" name="target_bin" min="1" value="{{ si.bin_number|add:"1" }}"
+                 style="width:4.5rem" aria-label="Copy to bin">
+          <button class="btn secondary" type="submit">Copy →</button>
+        </form>
+        {% endif %}
+      </td>
     </tr>
     {% endfor %}
   </table>

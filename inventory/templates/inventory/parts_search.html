@@ -40,7 +40,19 @@
 
 {% if query or selected_category or selected_manufacturer or selected_has_docs %}
 <div class="card">
-  <h2>{{ parts|length }} result{{ parts|length|pluralize }}</h2>
+  <h2>{{ parts|length }} result{{ parts|length|pluralize }}{% if within %} for “{{ within }}”{% endif %}</h2>
+  {% if query or within %}
+  <form method="get" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0">
+    <input type="hidden" name="q" value="{{ query }}">
+    <input type="hidden" name="category" value="{{ selected_category }}">
+    <input type="hidden" name="manufacturer" value="{{ selected_manufacturer }}">
+    <input type="hidden" name="has_docs" value="{{ selected_has_docs }}">
+    <input type="search" name="within" value="{{ within }}"
+           placeholder="Add a word to narrow these results…" style="flex:1;min-width:220px">
+    <button class="btn" type="submit">Narrow</button>
+    {% if within %}<a class="muted" href="?q={{ query|urlencode }}">clear</a>{% endif %}
+  </form>
+  {% endif %}
   {% if matched_extra_terms %}
     <p class="muted">Also matched on: {{ matched_extra_terms|join:", " }}</p>
   {% endif %}
@@ -56,7 +68,17 @@
       </span>
     </p>
   {% empty %}
-    <p class="muted">No matches.</p>
+    <p class="muted">No matches{% if similar_parts %} — but these names are close:{% else %}.{% endif %}</p>
+    {% if similar_parts %}
+      <ul style="margin:8px 0 0 18px">
+      {% for p in similar_parts %}
+        <li><a href="{% url 'inventory:part_detail' p.pk %}">{{ p.name }}</a>
+          {% if p.category %}<span class="pill">{{ p.category }}</span>{% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+      <p class="muted" style="margin-top:8px">Did you mean one of these?</p>
+    {% endif %}
   {% endfor %}
 </div>
 {% endif %}

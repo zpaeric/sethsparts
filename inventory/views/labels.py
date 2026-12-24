@@ -3,7 +3,7 @@ import base64
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from .. import hardware_config
@@ -158,3 +158,72 @@ def custom_label(request):
             "dpi": label_printing.configured_dpi(),
         },
     )
+
+
+def _barcode_data_uri(code):
+    """The Code128 SVG as a data URI, so a label page carries its barcode inline.
+
+    An <img> pointing at a view has to be fetched by the browser while printing; when that
+    fetch does not happen the barcode silently prints as nothing.
+    """
+    import base64
+    import io
+
+    import barcode
+    from barcode.writer import SVGWriter
+
+    writer = SVGWriter()
+    writer.set_options({"write_text": False, "module_height": 12, "quiet_zone": 1})
+    buffer = io.BytesIO()
+    barcode.get("code128", code, writer=writer).write(buffer)
+    return "data:image/svg+xml;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
+@login_required
+def print_handle_labels(request, number):
+    """One 1 x 4in label per drawer, for the handles on the front of the container.
+
+    The big number is the drawer's ordinal in the container, which is the same pair the
+    bin display shows; the small line is the drawer's own position label. The barcode is
+    the drawer's registered code, so scanning the handle opens the drawer.
+    """
+    container = get_object_or_404(Container, number=number)
+    drawers = list(container.drawers.order_by("label"))
+
+    labels_data = []
+    for ordinal, drawer in enumerate(drawers, start=1):
+        code = drawer.barcode_id or ""
+        labels_data.append({
+            "ordinal": f"{ordinal:02d}",
+            "drawer": drawer,
+            "barcode": code,
+            "barcode_uri": _barcode_data_uri(code) if code else "",
+        })
+
+    return render(request, "inventory/handle_labels_print.html", {
+        "container": container,
+        "labels": labels_data,
+        "missing_barcodes": sum(1 for item in labels_data if not item["barcode"]),
+    })
+
+@login_required
+def handle_label_test(request, number):
+    """Print the same label in four orientations, one per page, to identify the rotation
+    the Zebra driver applies to a 4 x 1 page. Not linked from the UI."""
+    container = get_object_or_404(Container, number=number)
+    drawer = container.drawers.order_by("label").first()
+    code = (drawer.barcode_id if drawer else "") or "TEST"
+    uri = _barcode_data_uri(code)
+    variants = [
+        ("A", "no rotation", "none"),
+        ("B", "180°", "rotate(180deg)"),
+        ("C", "90° clockwise", "rotate(90deg)"),
+        ("D", "90° anticlockwise", "rotate(-90deg)"),
+    ]
+    return render(request, "inventory/handle_label_test.html", {
+        "container": container,
+        "drawer": drawer,
+        "code": code,
+        "uri": uri,
+        "variants": variants,
+    })

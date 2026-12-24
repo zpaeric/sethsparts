@@ -1,0 +1,34 @@
+{% extends "inventory/base.html" %}
+{% block title %}Free space — {{ site_name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Free space</h1>
+  <p class="muted">{{ total_free }} bins are empty and ready for parts. A bin counts as free when
+    nothing — not even a zero-quantity cross-reference — points at it. Click a bin to open it and
+    add a part there.</p>
+</div>
+
+{% for row in containers %}
+<div class="card">
+  <h2><a href="{% url 'inventory:container_detail' row.container.number %}">#{{ row.container.number }}</a>
+    — {{ row.container.container_type }}
+    <span class="pill">{{ row.free }} free of {{ row.all }}</span>
+  </h2>
+  {% if row.drawers %}
+  <details>
+    <summary style="cursor:pointer;font-weight:600">Show {{ row.drawers|length }} drawer{{ row.drawers|length|pluralize }} with space</summary>
+    {% for entry in row.drawers %}
+    <p style="margin:6px 0">
+      <a href="{% url 'inventory:drawer_detail' entry.drawer.pk %}"><strong>{{ entry.drawer.label }}</strong></a>:
+      {% for b in entry.bins %}
+        <a class="pill" href="{% url 'inventory:bin_detail' b.pk %}" title="{{ b.barcode_id|default:'' }}">{{ b.bin_number }}</a>
+      {% endfor %}
+    </p>
+    {% endfor %}
+  </details>
+  {% else %}
+  <p class="muted">No free bins — every bin holds something.</p>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

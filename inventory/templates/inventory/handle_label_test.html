@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handle label rotation test — container #{{ container.number }}</title>
+<style>
+  /* The driver lays a 4x1 job out PORTRAIT and rotates it itself. So the page is
+     declared portrait here and the label is rotated inside it — one of the two
+     directions below will come out upright on the physical label. */
+  @page { size: 1in 4in; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff; color: #000;
+               font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+               -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .page { width: 1in; height: 4in; position: relative; overflow: hidden;
+          page-break-after: always; break-after: page; }
+  .page:last-of-type { page-break-after: auto; break-after: auto; }
+
+  /* a 4x1 label, centred on the portrait page and then turned */
+  .content { position: absolute; top: 50%; left: 50%;
+             width: 4in; height: 1in; margin: -0.5in 0 0 -2in; }
+  .cw  { transform: rotate(90deg); }
+  .ccw { transform: rotate(-90deg); }
+
+  .frame { position: absolute; inset: 0; border: 1px solid #000; box-sizing: border-box; }
+
+  .body { display: flex; align-items: center; height: 100%; box-sizing: border-box;
+          padding: 0 0.1in; gap: 0.12in; }
+  .left { flex: none; width: 1.1in; }
+  .ordinal { font-size: 40pt; font-weight: 800; line-height: 0.85; }
+  .where { font-size: 8pt; white-space: nowrap; }
+  .right { flex: 1; display: flex; flex-direction: column; align-items: center;
+           justify-content: center; }
+  .right img { height: 0.45in; max-width: 2.3in; }
+  .code { font-size: 7pt; letter-spacing: 0.05em; margin-top: 0.02in; }
+
+  .tag { position: absolute; right: 0.07in; top: 0.07in; font-size: 11pt; font-weight: 700;
+         border: 1px solid #000; padding: 0 0.05in; }
+
+  .note { padding: 10px 14px; font-size: 0.9rem; }
+  @media screen { .page { border: 1px solid #ccc; margin: 12px 0 0 12px; } }
+  @media print { .note { display: none; } }
+</style>
+</head>
+<body>
+<div class="note">
+  <p><strong>Rotation test — container #{{ container.number }}</strong></p>
+  <p>Two labels, <strong>A</strong> and <strong>B</strong>. Print both and tell me which one
+     reads the right way up. A turns the label clockwise, B anticlockwise.</p>
+</div>
+
+<!-- A: label rotated clockwise inside a portrait page -->
+<div class="page">
+  <div class="content cw">
+    <div class="frame"></div>
+    <div class="body">
+      <div class="left">
+        <div class="ordinal">01</div>
+        <div class="where">{% if drawer %}{{ drawer.label }}{% else %}col1 row01{% endif %}</div>
+      </div>
+      <div class="right">
+        <img src="{{ uri }}" alt="{{ code }}">
+        <div class="code">{{ code }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="tag">A</div>
+</div>
+
+<!-- B: label rotated anticlockwise inside a portrait page -->
+<div class="page">
+  <div class="content ccw">
+    <div class="frame"></div>
+    <div class="body">
+      <div class="left">
+        <div class="ordinal">01</div>
+        <div class="where">{% if drawer %}{{ drawer.label }}{% else %}col1 row01{% endif %}</div>
+      </div>
+      <div class="right">
+        <img src="{{ uri }}" alt="{{ code }}">
+        <div class="code">{{ code }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="tag">B</div>
+</div>
+</body>
+</html>

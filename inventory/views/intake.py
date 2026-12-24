@@ -1,4 +1,5 @@
 """Moving-day capture: quick box creation, photos, and dictated notes."""
+import re
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Max
@@ -167,6 +168,28 @@ def add_intake_location(request):
     return _create_intake_tote(request)
 
 
+_DRAWER_NUMBER_RE = re.compile(r"^\s*drawer\s+(\d+)\s*$", re.IGNORECASE)
+
+
+def _drawer_code_number(drawer):
+    """The drawer as a person reads it, for a barcode a person also reads.
+
+    "drawer 28" must give 28 even though that drawer's row in the database has a different
+    id: ids drift as rows get created out of order or added later, and a sticker naming the
+    wrong drawer is worse than no sticker, because scanning it still looks like it worked.
+
+    A drawer whose label carries no number -- the screw rows, "col1 row01" -- falls back to a
+    slug of the label, which keeps codes unique without inventing a number that isn't there.
+    Digits are kept exactly as written, so a padded "drawer 07" gives D07 on the sticker,
+    matching what the drawer itself says.
+    """
+    match = _DRAWER_NUMBER_RE.match(drawer.label or "")
+    if match:
+        return match.group(1)
+    slug = re.sub(r"[^A-Za-z0-9]+", "", drawer.label or "").upper()
+    return slug or f"X{drawer.pk}"
+
+
 def _create_intake_bin(request):
     drawer = get_object_or_404(Drawer, pk=request.POST.get("drawer"))
     try:
@@ -192,7 +215,9 @@ def _create_intake_bin(request):
         return redirect("inventory:bulk_intake")
 
     if not bin_obj.barcode_id:
-        bin_obj.barcode_id = f"B{drawer.container.number}D{drawer.pk}B{bin_number:02d}"
+        bin_obj.barcode_id = (
+            f"B{drawer.container.number}D{_drawer_code_number(drawer)}B{bin_number:02d}"
+        )
         bin_obj.save(update_fields=["barcode_id"])
     messages.success(request, f"{'Created' if created else 'Found'} {bin_obj} — print its barcode below.")
     return redirect(f"{reverse('inventory:print_labels')}?ids=b{bin_obj.pk}")

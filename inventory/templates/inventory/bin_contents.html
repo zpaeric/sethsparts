@@ -1,0 +1,57 @@
+{% extends "inventory/base.html" %}
+{% block title %}Bins by contents — {{ site_name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Bins by contents</h1>
+  <p class="muted">Which bins hold mostly one category of part. Every bin is scored by how many of
+    its parts belong to the chosen category, so a bin that is 8 wood screws out of 10 parts shows
+    as 80% wood screws.</p>
+  <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <select name="category">
+      <option value="">Choose a category…</option>
+      {% for c in categories %}
+        <option value="{{ c.name }}" {% if selected_category == c.name %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="mode">
+      <option value="only" {% if mode == "only" %}selected{% endif %}>Only this category</option>
+      <option value="mostly" {% if mode == "mostly" %}selected{% endif %}>Mostly (50% or more)</option>
+      <option value="some" {% if mode == "some" %}selected{% endif %}>At least 25%</option>
+    </select>
+    <button class="btn" type="submit">Show bins</button>
+  </form>
+</div>
+
+{% if selected_category %}
+<div class="card">
+  <h2>{{ rows|length }} bin{{ rows|length|pluralize }} where {{ selected_category }} makes up {{ threshold_pct }}% or more</h2>
+  {% if rows %}
+  <table>
+    <tr>
+      <th>Container</th>
+      <th>Drawer</th>
+      <th>Bin</th>
+      <th style="text-align:right">Parts</th>
+      <th style="text-align:right">Matching</th>
+      <th style="text-align:right">Share</th>
+      <th>Examples</th>
+    </tr>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.container }}</td>
+      <td>{{ row.drawer }}</td>
+      <td>{{ row.bin|default:"—" }}</td>
+      <td style="text-align:right">{{ row.total }}</td>
+      <td style="text-align:right">{{ row.match }}</td>
+      <td style="text-align:right"><strong>{{ row.share }}%</strong></td>
+      <td class="muted">{{ row.examples|join:", " }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="muted">No bin holds that much {{ selected_category }}. Try “At least 25%”, or a
+      different category.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

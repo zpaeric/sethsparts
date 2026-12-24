@@ -1,0 +1,78 @@
+{% extends "inventory/base.html" %}
+{% block title %}Statistics — {{ site_name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Statistics</h1>
+  <p class="muted">What is in the collection, and how full each container is.</p>
+  <table>
+    {% for row in totals %}
+    <tr>
+      <th style="width:40%">{{ row.label }}</th>
+      <td style="text-align:right;font-variant-numeric:tabular-nums"><strong>{{ row.display }}</strong></td>
+      <td class="muted">{{ row.note }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Bins by contents</h2>
+  <p class="muted">Ask which bins hold mostly one category — for example “which bins contain
+    mostly Wood Screws”.</p>
+  <p><a class="btn" href="{% url 'inventory:bin_contents' %}">Open bins by contents</a></p>
+</div>
+
+<div class="card">
+  <h2>Free space</h2>
+  <p class="muted">Which bins are empty, ready for new parts.</p>
+  <p><a class="btn" href="{% url 'inventory:free_space' %}">Open free space</a></p>
+</div>
+
+<div class="card">
+  <h2>By container</h2>
+  <table>
+    <tr>
+      <th>Container</th>
+      <th style="text-align:right">Parts</th>
+      <th style="text-align:right">Stock rows</th>
+      <th style="text-align:right">Pieces</th>
+      <th style="text-align:right">Drawers</th>
+      <th style="text-align:right">Bins used</th>
+    </tr>
+    {% for c in containers %}
+    <tr>
+      <td>#{{ c.number }} {{ c.name }}</td>
+      <td style="text-align:right">{{ c.parts }}</td>
+      <td style="text-align:right">{{ c.rows }}</td>
+      <td style="text-align:right">{{ c.quantity_display }}</td>
+      <td style="text-align:right">{{ c.drawers_filled }} / {{ c.drawers_total }} ({{ c.drawer_percent }}%)</td>
+      <td style="text-align:right">{{ c.bins_filled }} / {{ c.bins_total }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="muted">No containers yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>By category</h2>
+  <table>
+    <tr>
+      <th>Category</th>
+      <th style="text-align:right">Parts</th>
+      <th style="text-align:right">Stock rows</th>
+      <th style="text-align:right">Pieces</th>
+    </tr>
+    {% for c in categories %}
+    <tr>
+      <td>{{ c.name }}</td>
+      <td style="text-align:right">{{ c.parts }}</td>
+      <td style="text-align:right">{{ c.rows }}</td>
+      <td style="text-align:right">{{ c.quantity_display }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="muted">No parts yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -272,6 +272,37 @@ class AddIntakeLocationTests(TestCase):
         self.client.force_login(self.user)
         self.url = reverse("inventory:add_intake_location")
 
+    def test_generated_bin_code_names_the_drawer_as_written_on_the_cabinet(self):
+        """A bin sticker has to name the drawer a person standing at the cabinet would read.
+
+        The drawer's database id drifts away from the number on its label — rows created
+        out of order, or drawers added later — so deriving the code from the id prints a
+        sticker that names the wrong drawer, and scanning it looks fine while pointing at
+        the wrong place.
+        """
+        drawer = make_drawer(self.drawer.container, label="drawer 28", bin_count=16)
+        self.assertNotEqual(drawer.pk, 28, "fixture must make the id differ from the label")
+
+        self.client.post(self.url, {"kind": "bin", "drawer": drawer.pk, "bin_number": 5})
+
+        bin_obj = Bin.objects.get(drawer=drawer, bin_number=5)
+        self.assertEqual(bin_obj.barcode_id, "B1D28B05")
+
+    def test_bin_code_falls_back_to_the_label_when_it_has_no_number(self):
+        """The screw rows are named "col1 row01", not "drawer 12" — the code comes from the
+        label text then, and still has to be unique."""
+        drawer = make_drawer(self.drawer.container, label="col1 row01", bin_count=16)
+        self.client.post(self.url, {"kind": "bin", "drawer": drawer.pk, "bin_number": 2})
+        bin_obj = Bin.objects.get(drawer=drawer, bin_number=2)
+        self.assertEqual(bin_obj.barcode_id, "B1DCOL1ROW01B02")
+
+    def test_padded_drawer_labels_keep_their_padding_in_the_code(self):
+        """The drawers are labelled 01-36 so they sort sensibly; a sticker for "drawer 07"
+        should read D07, matching what is painted on the drawer, not D7."""
+        drawer = make_drawer(self.drawer.container, label="drawer 07", bin_count=16)
+        self.client.post(self.url, {"kind": "bin", "drawer": drawer.pk, "bin_number": 3})
+        self.assertEqual(Bin.objects.get(drawer=drawer, bin_number=3).barcode_id, "B1D07B03")
+
     def test_cabinet_is_created_and_printed(self):
         resp = self.client.post(self.url, {"has_bins": "on"})
         cabinet = Container.objects.order_by("-number").first()

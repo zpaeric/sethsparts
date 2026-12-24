@@ -206,6 +206,12 @@ LED_CONTROLLER_KEY = os.environ.get("LED_CONTROLLER_KEY", "")
 LABEL_PRINTER_URL = os.environ.get("LABEL_PRINTER_URL", "")
 LABEL_PRINTER_KEY = os.environ.get("LABEL_PRINTER_KEY", "")
 
+# The ESP32 that puts the located location on a 7-segment display (see
+# esp32-bin-display/). Empty means no display is configured and the Locate buttons
+# push nothing, exactly like the LED controller and the print bridge above.
+BIN_DISPLAY_URL = os.environ.get("BIN_DISPLAY_URL", "")
+BIN_DISPLAY_KEY = os.environ.get("BIN_DISPLAY_KEY", "")
+
 # Archiving external documents (see inventory/archiving.py). When an owner adds a link
 # to a datasheet or a reference, the app fetches a local copy and serves that instead,
 # because the originals rot. Set this false to keep links without ever fetching them —

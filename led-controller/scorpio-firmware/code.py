@@ -13,19 +13,28 @@ Three independent modes, mutually exclusive (starting one cancels the others):
   a total duration -- auto-clears when it expires.
 - "room_light": fills every channel solid, stays on until explicitly turned off
   (no auto-clear) -- for using the cabinets as ambient room lighting.
-- "demo": a rainbow chase across every channel, purely for fun/show-off value.
+- "demo": a light show across every channel, purely for fun/show-off value.
   An on/off toggle like room_light, not a timed run -- stays on until explicitly
-  turned off.
+  turned off. `mode` picks the pattern:
+    "comet"   (default) one bright comet with a fading tail sweeps the channels
+              in turn, serpentine, its color cycling as it travels
+    "wave"    one continuous rainbow across the whole cabinet, each strip
+              phase-shifted so the bands run diagonally instead of in lockstep
+    "theater" the classic chase -- one pixel in every three lit, marching
+    "twinkle" a slow starfield, pixels fading up and down at random
 
 A persistent global brightness (0-1) and default color apply whenever a command
 doesn't specify its own color.
 
 STRAND_LENGTH is a placeholder max-pixels-per-channel -- raise or lower it once
 the real per-cabinet strip lengths are known (it just needs to be >= the longest
-strip actually wired to any one channel).
+strip actually wired to any one channel). Patterns below paint all STRAND_LENGTH
+pixels per channel; writes past the end of a physically shorter strip are simply
+ignored by the strip.
 """
 import json
 import math
+import random
 import time
 
 import board
@@ -48,6 +57,27 @@ DEMO_CHANNEL_TRAVEL_TIME = 1.8  # seconds for the comet to sweep one full strip
 DEMO_COMET_TAIL = 12  # pixels of fading tail behind the comet's bright head
 DEMO_HUE_SPEED = 60  # degrees/sec the comet's own color cycles while it travels
 
+# Rainbow wave: the whole cabinet as one canvas. Each LED's hue depends on its
+# position along its strip, minus a term that advances with time (the wave moving),
+# plus a fixed per-channel offset so the strips are deliberately out of step.
+WAVE_HUE_PER_LED = 4.0  # degrees of hue per LED along a strip
+WAVE_SPEED = 45.0  # degrees/sec the wave travels
+WAVE_CHANNEL_PHASE = 45.0  # degrees added per channel (8 channels = a full turn)
+
+# Theatre chase: the classic "one pixel in three, marching".
+THEATER_SPACING = 3  # light one pixel in every N
+THEATER_STEPS_PER_SEC = 12.0  # how fast the lit pixels march
+THEATER_CHANNEL_PHASE = 2  # steps of offset per channel, so strips aren't in lockstep
+THEATER_HUE_PER_LED = 6.0  # hue gradient along the strip
+THEATER_HUE_SPEED = 20.0  # degrees/sec the colors drift
+
+# Twinkle: a slow starfield.
+TWINKLE_FADE = 0.7  # seconds for a pixel to fade up, and again to fade back down
+TWINKLE_TARGET = 14  # how many pixels may be twinkling at once on one strip
+TWINKLE_SPAWN_PER_FRAME = 0.05  # chance per frame of lighting another one (~2.5/sec)
+TWINKLE_HUE_SPREAD = 70  # degrees of hue variation between twinkling pixels
+TWINKLE_SATURATION = 0.45  # not fully saturated -- softer, star-like
+
 pixels = NeoPxl8(
     board.NEOPIXEL0, NUM_STRANDS * STRAND_LENGTH, num_strands=NUM_STRANDS, auto_write=False
 )
@@ -63,7 +93,9 @@ default_color = (255, 255, 255)
 # Mode state -- exactly one of these is "active" at a time.
 locate_animations = {}  # channel -> dict, see start_locate()
 room_light = None  # None, or {"color": (r,g,b)}
-demo = None  # None, or {"start": t, "end": t}
+demo = None  # None, or {"start": t, "mode": str, "sparkles": {channel: [...]}}
+
+DEMO_MODES = ("comet", "wave", "theater", "twinkle")
 
 buf = b""
 
@@ -195,6 +227,70 @@ def render_demo(now):
             pixels[base + i] = _hsv_to_rgb_int(hue, 1.0, brightness * level)
 
 
+def render_wave(now):
+    """The whole cabinet as one canvas: a rainbow running along every strip at once,
+    with each channel offset by WAVE_CHANNEL_PHASE degrees so the bands run diagonally
+    down the cabinet rather than all eight strips showing the same colors in lockstep.
+
+    Every pixel is written each frame, so no clearing is needed."""
+    t = now - demo["start"]
+    for channel in range(NUM_STRANDS):
+        base = channel * STRAND_LENGTH
+        channel_hue = channel * WAVE_CHANNEL_PHASE
+        for i in range(STRAND_LENGTH):
+            hue = (i * WAVE_HUE_PER_LED + channel_hue - t * WAVE_SPEED) % 360
+            pixels[base + i] = _hsv_to_rgb_int(hue, 1.0, brightness)
+
+
+def render_theater(now):
+    """The classic chase: one pixel lit in every THEATER_SPACING, marching along each
+    strip, with a hue gradient along the strip whose colors slowly drift. The lit
+    pixels march *up* the strip as the offset grows."""
+    t = now - demo["start"]
+    offset = int(t * THEATER_STEPS_PER_SEC)
+    hue_shift = t * THEATER_HUE_SPEED
+
+    pixels.fill(0)
+    for channel in range(NUM_STRANDS):
+        base = channel * STRAND_LENGTH
+        step = offset + channel * THEATER_CHANNEL_PHASE
+        for i in range(STRAND_LENGTH):
+            if (i + step) % THEATER_SPACING == 0:
+                hue = (i * THEATER_HUE_PER_LED + hue_shift) % 360
+                pixels[base + i] = _hsv_to_rgb_int(hue, 1.0, brightness)
+
+
+def render_twinkle(now):
+    """A slow starfield. Each strip keeps a small set of pixels fading up and then
+    down again over TWINKLE_FADE seconds, with new ones appearing at random, so the
+    cabinet looks like a scattering of slow stars rather than anything rhythmic.
+
+    Sparkle state lives in the demo dict so it survives across frames but is thrown
+    away when the pattern is switched off."""
+    sparkles = demo.setdefault("sparkles", {})
+    pixels.fill(0)
+    for channel in range(NUM_STRANDS):
+        active = sparkles.setdefault(channel, [])
+        if len(active) < TWINKLE_TARGET and random.random() < TWINKLE_SPAWN_PER_FRAME:
+            active.append({"i": random.randrange(STRAND_LENGTH), "start": now})
+
+        kept = []
+        for s in active:
+            age = now - s["start"]
+            if age >= TWINKLE_FADE * 2:
+                continue  # faded out -- retire it
+            level = age / TWINKLE_FADE
+            if level > 1:
+                level = 2 - level  # fade back down
+            level = max(0.0, min(1.0, level))
+            hue = (s["i"] * 7 + TWINKLE_HUE_SPREAD) % 360
+            pixels[channel * STRAND_LENGTH + s["i"]] = _hsv_to_rgb_int(
+                hue, TWINKLE_SATURATION, brightness * level
+            )
+            kept.append(s)
+        sparkles[channel] = kept
+
+
 def _hsv_to_rgb_int(h, s, v):
     h = h / 60.0
     i = int(h) % 6
@@ -289,15 +385,18 @@ def handle(msg):
 
     if cmd == "demo":
         on = msg.get("on", True)
+        mode = msg.get("mode", "comet")
+        if mode not in DEMO_MODES:
+            return {"ok": False, "error": "mode must be one of: " + ", ".join(DEMO_MODES)}
         locate_animations.clear()
         room_light = None
         if on:
-            demo = {"start": time.monotonic()}
+            demo = {"start": time.monotonic(), "mode": mode}
         else:
             demo = None
             clear_all()
             pixels.show()
-        return {"ok": True}
+        return {"ok": True, "mode": mode}
 
     return {"ok": False, "error": "unknown cmd"}
 
@@ -322,7 +421,15 @@ while True:
     dirty = False
 
     if demo is not None:
-        render_demo(now)
+        mode = demo.get("mode", "comet")
+        if mode == "wave":
+            render_wave(now)
+        elif mode == "theater":
+            render_theater(now)
+        elif mode == "twinkle":
+            render_twinkle(now)
+        else:
+            render_demo(now)
         dirty = True
 
     expired = [ch for ch, anim in locate_animations.items() if now >= anim["end"]]

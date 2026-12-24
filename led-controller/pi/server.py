@@ -34,6 +34,10 @@ STRIP_MAP_PATH = os.path.join(BASE_DIR, "strip_map.json")
 SERIAL_PORT = os.environ.get("SCORPIO_SERIAL_PORT", "/dev/ttyACM0")
 SERIAL_BAUD = int(os.environ.get("SCORPIO_SERIAL_BAUD", "115200"))
 API_KEY = os.environ.get("LED_CONTROLLER_KEY", "")
+
+# True while the board is animating a demo. A locate clears it, because a demo
+# floods every strip in the room and would make the locate unreadable.
+DEMO_RUNNING = False
 LISTEN_PORT = int(os.environ.get("LED_CONTROLLER_PORT", "9000"))
 DEFAULT_COLOR = [255, 255, 255]
 DEFAULT_LOCATE_DURATION_MS = 30000
@@ -137,7 +141,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/health":
             strip_map = _load_strip_map()
-            self._json_response(200, {"ok": True, "strips_configured": sorted(strip_map)})
+            self._json_response(200, {
+                "ok": True,
+                "strips_configured": sorted(strip_map),
+                "demo_running": DEMO_RUNNING,
+            })
             return
         self._json_response(404, {"error": "not found"})
 
@@ -182,6 +190,16 @@ class Handler(BaseHTTPRequestHandler):
             self._json_response(404, {"error": "not found"})
 
     def _handle_locate(self, payload):
+        global DEMO_RUNNING
+        if DEMO_RUNNING:
+            # Stop the animation and blank it before the locate renders. Raw sends: this
+            # method writes exactly one HTTP response, at the end, via _relay(command).
+            DEMO_RUNNING = False
+            try:
+                _send_command({"cmd": "demo", "on": False})
+                _send_command({"cmd": "clear", "channel": "all"})
+            except Exception:
+                pass
         strip_name = payload.get("strip")
         start_index = payload.get("start_index")
         count = payload.get("count", 1)
@@ -241,8 +259,20 @@ class Handler(BaseHTTPRequestHandler):
         self._relay(command)
 
     def _handle_demo(self, payload):
-        command = {"cmd": "demo", "on": payload.get("on", True)}
+        global DEMO_RUNNING
+        on = bool(payload.get("on", True))
+        DEMO_RUNNING = on
+        command = {"cmd": "demo", "on": on}
+        if "mode" in payload:  # "comet" (default), "wave", "theater" or "twinkle" -- the
+            command["mode"] = payload["mode"]  # board validates and reports the mode back
         self._relay(command)
+        if not on:
+            # The board stops rendering when a demo ends but leaves the last frame
+            # lit, so blank it. Raw send: _relay would write a second HTTP response.
+            try:
+                _send_command({"cmd": "clear", "channel": "all"})
+            except Exception:
+                pass
 
     def _handle_set_defaults(self, payload):
         command = {"cmd": "set_defaults"}

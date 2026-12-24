@@ -9,7 +9,9 @@ from django.views.decorators.http import require_POST
 
 from ..models import (
     Bin,
+    Category,
     Drawer,
+    Part,
     StockItem,
     SubBin,
 )
@@ -140,6 +142,26 @@ def api_scan_bin(request, pk):
     return JsonResponse({"ok": True})
 
 
+def _dominant_category(b):
+    """What most of this bin already is, so the add form can default to it.
+
+    Falls back to the whole drawer when the bin is empty, because a new part in a drawer of
+    wood screws is usually another wood screw.
+    """
+    from collections import Counter
+
+    def votes(filters):
+        return Counter(
+            name
+            for name in StockItem.objects.filter(**filters)
+            .exclude(part__category__isnull=True)
+            .values_list("part__category__name", flat=True)
+        )
+
+    pool = votes({"drawer": b.drawer, "bin_number": b.bin_number}) or votes({"drawer": b.drawer})
+    return pool.most_common(1)[0][0] if pool else ""
+
+
 @login_required
 def bin_detail(request, pk):
     b = get_object_or_404(Bin.objects.select_related("drawer", "drawer__container"), pk=pk)
@@ -151,10 +173,120 @@ def bin_detail(request, pk):
             "bin": b,
             "stock_items": stock_items,
             "sub_bins": b.sub_bins.all(),
+        "categories": Category.objects.order_by("name"),
+        "suggested_category": _dominant_category(b),
             "can_add_sub_bin": b.sub_bins.count() < 4,
+            "part_names": Part.objects.order_by("name").values_list("name", flat=True)[:2000],
+            "part_names": Part.objects.order_by("name").values_list("name", flat=True)[:2000],
             "size_choices": SubBin.SIZE_CHOICES,
         },
     )
+
+
+@login_required
+def set_stock_quantity(request, pk):
+    """Correct the quantity on one stock row, from the bin's contents table."""
+    item = get_object_or_404(StockItem, pk=pk)
+    if request.method == "POST":
+        raw = (request.POST.get("quantity") or "").strip()
+        if raw == "":
+            item.quantity = None
+            item.quantity_raw = ""
+            messages.success(request, f"Cleared the quantity on {item.part.name}.")
+        else:
+            try:
+                item.quantity = max(0, int(raw))
+                item.quantity_raw = raw
+                messages.success(request, f"{item.part.name}: quantity now {item.quantity}.")
+            except ValueError:
+                messages.error(request, "Quantity must be a whole number.")
+                return redirect("inventory:bin_detail", pk=_bin_pk(item))
+        item.save(update_fields=["quantity", "quantity_raw"])
+    return redirect("inventory:bin_detail", pk=_bin_pk(item))
+
+
+def _bin_pk(item):
+    bin_ = Bin.objects.filter(drawer=item.drawer, bin_number=item.bin_number).first()
+    return bin_.pk if bin_ else 0
+
+
+@login_required
+def set_stock_sub_bin(request, pk):
+    """Move one stock row between the front and back of a divided bin.
+
+    The add form lets you pick a divider when creating a row; this is the same choice for a
+    row that already exists, so an old part can be said to be in the front or the back.
+    """
+    item = get_object_or_404(StockItem, pk=pk)
+    if request.method == "POST":
+        raw = (request.POST.get("sub_bin") or "").strip()
+        target = None
+        if raw:
+            target = SubBin.objects.filter(pk=raw, bin__drawer=item.drawer,
+                                           bin__bin_number=item.bin_number).first()
+            if target is None:
+                messages.error(request, "That divider isn't in this bin.")
+                return redirect("inventory:bin_detail", pk=_bin_pk(item))
+        item.sub_bin = target
+        item.save(update_fields=["sub_bin"])
+        where = target.label if target else "the bin as a whole"
+        messages.success(request, f"{item.part.name} is now in {where}.")
+    return redirect("inventory:bin_detail", pk=_bin_pk(item))
+
+
+@login_required
+def copy_stock_to_bin(request, pk):
+    """Copy one stock row into another bin of the same drawer.
+
+    Same part, same quantity, same divider — the case where a screw fills two bins side by
+    side, so the second one does not have to be typed again.
+    """
+    item = get_object_or_404(StockItem.objects.select_related("drawer", "part"), pk=pk)
+    if request.method == "POST":
+        raw = (request.POST.get("target_bin") or "").strip()
+        try:
+            target = int(raw)
+        except ValueError:
+            messages.error(request, "Which bin? Type a bin number.")
+            return redirect("inventory:bin_detail", pk=_bin_pk(item))
+
+        if not item.bin_number:
+            messages.error(request, "This stock sits on the drawer, not in a bin — nothing to copy.")
+            return redirect("inventory:bin_detail", pk=_bin_pk(item))
+
+        bin_count = item.drawer.bins.count()
+        target_bin = Bin.objects.filter(drawer=item.drawer, bin_number=target).first()
+        if target_bin is None:
+            messages.error(request, f"Bin {target} does not exist in {item.drawer} (it has {bin_count}).")
+            return redirect("inventory:bin_detail", pk=_bin_pk(item))
+
+        existing = StockItem.objects.filter(
+            part=item.part, drawer=item.drawer, bin_number=target, sub_bin=item.sub_bin
+        ).first()
+        if existing:
+            messages.info(
+                request,
+                f"{item.part.name} is already in bin {target} — its quantity is {existing.quantity_label}.",
+            )
+        else:
+            # zero, not the source quantity: this is the "also occupies" case -- the same
+            # physical parts reach into the neighbouring bin, they are not counted twice
+            StockItem.objects.create(
+                part=item.part,
+                drawer=item.drawer,
+                container=item.container,
+                bin_number=target,
+                sub_bin=item.sub_bin,
+                quantity=0,
+                quantity_raw="0",
+                source_notes=item.source_notes or "also occupies this bin",
+            )
+            messages.success(
+                request,
+                f"{item.part.name} now also occupies bin {target} (quantity 0 — it is not counted twice).",
+            )
+        return redirect("inventory:bin_detail", pk=target_bin.pk)
+    return redirect("inventory:bin_detail", pk=_bin_pk(item))
 
 
 @login_required
@@ -236,7 +368,22 @@ def print_bin_grid(request, pk):
 
     cols = max(1, drawer.bin_columns)
     rows = [bins[i : i + cols] for i in range(0, len(bins), cols)]
-    return render(request, "inventory/bin_grid_print.html", {"drawer": drawer, "rows": rows})
+
+    # The screws case (container #2) holds 48 small containers on a 2 x 1.5in grid: four
+    # back rows of ten, then 2 + 2 either side of the handle. Its bins print portrait on
+    # the back rows and landscape on the front two, so it gets its own page size.
+    is_screw_case = drawer.container.number == 2 and drawer.bin_count == 48
+    if is_screw_case:
+        page_w, page_h, num_size = "2", "1.5", ".55in"
+        # four rows of ten, then two rows of 2 + 2 either side of the handle
+        rows = [bins[i : i + 10] for i in range(0, 40, 10)] + [bins[40:44], bins[44:48]]
+    else:
+        page_w, page_h, num_size = "2.25", "1.25", ".42in"
+    return render(request, "inventory/bin_grid_print.html", {
+        "drawer": drawer, "rows": rows,
+        "is_screw_case": is_screw_case,
+        "page_w": page_w, "page_h": page_h, "num_size": num_size,
+    })
 
 
 @login_required
@@ -256,3 +403,91 @@ def update_drawer_bins(request, pk):
         _ensure_bins_for_drawer(drawer)
         messages.success(request, f"Drawer {drawer.label} now has {count} bins across {cols} columns.")
     return redirect("inventory:drawer_detail", pk=drawer.pk)
+
+
+
+@login_required
+def drawer_label_print(request, pk):
+    """A box label: the two-digit position large enough to read across a row, the location
+    small, and the drawer's barcode underneath. The number is the same one the bin display
+    puts in its left pair, so label and readout agree."""
+    from .lights import drawer_position
+
+    drawer = get_object_or_404(Drawer.objects.select_related("container"), pk=pk)
+    return render(
+        request,
+        "inventory/drawer_label_print.html",
+        {"drawer": drawer, "position": drawer_position(drawer)},
+    )
+
+
+@login_required
+def add_stock_to_bin(request, pk):
+    """Put a part into this exact bin, optionally into one of its dividers.
+
+    Typing the name of a part that already exists reuses it rather than making a duplicate;
+    adding the same part to the same divider again adds to the quantity instead of stacking
+    two rows that say the same thing.
+    """
+    b = get_object_or_404(Bin.objects.select_related("drawer", "drawer__container"), pk=pk)
+    if request.method != "POST":
+        return redirect("inventory:bin_detail", pk=b.pk)
+
+    name = (request.POST.get("part_name") or "").strip()
+    quantity_raw = (request.POST.get("quantity") or "").strip()
+    sub_bin_id = request.POST.get("sub_bin") or ""
+
+    if not name:
+        messages.error(request, "Type the part's name first.")
+        return redirect("inventory:bin_detail", pk=b.pk)
+    if not quantity_raw:
+        # quantity used to be optional, so pressing Enter in the name field saved a row with
+        # no count at all and the bin page then showed a blank quantity
+        messages.error(request, "Enter how many — the quantity field is not optional.")
+        return redirect("inventory:bin_detail", pk=b.pk)
+
+    category_id = request.POST.get("category") or ""
+    category = Category.objects.filter(pk=category_id).first() if category_id else None
+
+    part = Part.objects.filter(normalized_name=name.lower()).first()
+    created_part = False
+    if part is None:
+        part = Part.objects.create(name=name, category=category)
+        created_part = True
+    elif category and part.category is None:
+        # a part added before this form had a category field: classify it now
+        part.category = category
+        part.save(update_fields=["category"])
+
+    quantity = None
+    if quantity_raw:
+        try:
+            quantity = max(0, int(quantity_raw))
+        except ValueError:
+            quantity = None
+
+    sub_bin = b.sub_bins.filter(pk=sub_bin_id).first() if sub_bin_id else None
+
+    existing = StockItem.objects.filter(
+        part=part, drawer=b.drawer, bin_number=b.bin_number, sub_bin=sub_bin
+    ).first()
+    if existing:
+        if quantity is not None:
+            existing.quantity = (existing.quantity or 0) + quantity
+            existing.save(update_fields=["quantity"])
+        messages.success(request, f"Added to {part.name} in bin {b.bin_number}.")
+    else:
+        StockItem.objects.create(
+            part=part,
+            container=b.drawer.container,
+            drawer=b.drawer,
+            bin_number=b.bin_number,
+            sub_bin=sub_bin,
+            quantity=quantity,
+            quantity_raw=quantity_raw,
+        )
+        where = f" {sub_bin.label}" if sub_bin else ""
+        verb = "Created" if created_part else "Added"
+        messages.success(request, f"{verb} {part.name} in bin {b.bin_number}{where}.")
+
+    return redirect("inventory:bin_detail", pk=b.pk)

@@ -415,11 +415,15 @@ class Bin(models.Model):
 
     @property
     def bin_row(self):
-        return ((self.bin_number - 1) // 4) + 1
+        # The grid is as wide as the drawer says: 4 for a cabinet, but a 6 qt box in a
+        # rolling rack is 2 across by 4 deep.
+        cols = self.drawer.bin_columns or 4
+        return ((self.bin_number - 1) // cols) + 1
 
     @property
     def bin_column(self):
-        return ((self.bin_number - 1) % 4) + 1
+        cols = self.drawer.bin_columns or 4
+        return ((self.bin_number - 1) % cols) + 1
 
     def __str__(self):
         return f"{self.drawer} bin {self.bin_number}"
@@ -442,6 +446,20 @@ class SubBin(models.Model):
     class Meta:
         ordering = ["bin", "position"]
         unique_together = [("bin", "position")]
+
+    @property
+    def letter(self):
+        """A, B, C, D by position — how the divider reads on the physical label."""
+        return "ABCD"[self.position - 1] if 1 <= self.position <= 4 else str(self.position)
+
+    @property
+    def face(self):
+        """The first two dividers are front/back; beyond that, position alone."""
+        return {1: "front", 2: "back"}.get(self.position, "")
+
+    @property
+    def label(self):
+        return f"{self.letter} ({self.face})" if self.face else self.letter
 
     def __str__(self):
         return f"{self.bin} sub-bin {self.position} ({self.get_size_display()})"
@@ -549,6 +567,19 @@ class StockItem(models.Model):
         null=True, blank=True,
         help_text="Which of the drawer's 16 bins (1-16, 4 rows of 4) this sits in, if known",
     )
+    sub_bin = models.ForeignKey(
+        "SubBin",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="stock_items",
+        help_text="Which divider inside the bin, when the bin is split (A = front, B = back)",
+    )
+
+    @property
+    def sub_location_label(self):
+        """'A (front)' when the bin is split, otherwise an empty string."""
+        return self.sub_bin.label if self.sub_bin_id else ""
 
     class Meta:
         ordering = ["container__number", "drawer__label", "part__name"]
@@ -558,14 +589,16 @@ class StockItem(models.Model):
         """Which of the 4 rows (1-4) this bin is in, or None if bin_number isn't set."""
         if self.bin_number is None:
             return None
-        return ((self.bin_number - 1) // 4) + 1
+        cols = (self.drawer.bin_columns if self.drawer_id else None) or 4
+        return ((self.bin_number - 1) // cols) + 1
 
     @property
     def bin_column(self):
         """Which of the 4 columns (1-4) this bin is in, or None if bin_number isn't set."""
         if self.bin_number is None:
             return None
-        return ((self.bin_number - 1) % 4) + 1
+        cols = (self.drawer.bin_columns if self.drawer_id else None) or 4
+        return ((self.bin_number - 1) % cols) + 1
 
     @property
     def effective_unit(self) -> str:
@@ -1059,6 +1092,16 @@ class SiteSettings(models.Model):
     led_controller_key = models.CharField(
         max_length=200, blank=True, help_text="Shared secret for the LED controller, if it needs one."
     )
+    # Remembered here because the controller holds both in RAM only: it loses them whenever
+    # the board resets (a replug, or a firmware reload), and the Lights page otherwise has
+    # nothing to show but its own default -- which is why 50% appeared to snap back to 100%.
+    # What is stored is what the board last accepted.
+    led_brightness = models.PositiveSmallIntegerField(
+        default=100, help_text="Percent (0-100) of full brightness the controller was last set to."
+    )
+    led_default_color = models.CharField(
+        max_length=7, default="#ffffff", help_text="Hex colour (#rrggbb) used for locate animations."
+    )
     label_printer_url = models.CharField(
         max_length=300,
         blank=True,
@@ -1066,6 +1109,17 @@ class SiteSettings(models.Model):
     )
     label_printer_key = models.CharField(
         max_length=200, blank=True, help_text="Shared secret for the print bridge, if it needs one."
+    )
+    bin_display_url = models.CharField(
+        max_length=300,
+        blank=True,
+        help_text=(
+            "Address of the ESP32 that puts the located location on a 7-segment "
+            "display, e.g. http://192.168.1.60 — blank means no display is configured."
+        ),
+    )
+    bin_display_key = models.CharField(
+        max_length=200, blank=True, help_text="Shared secret for the bin display, if it needs one."
     )
     label_driver = models.CharField(
         max_length=20,

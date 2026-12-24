@@ -59,20 +59,27 @@ from .bins import (
     BINS_PER_DRAWER,
     MAX_BINS,
     _bin_eligible_drawers,
-    _ensure_bins_seeded,
     _ensure_bins_for_drawer,
-    bin_setup,
-    bin_scan,
+    _ensure_bins_seeded,
+    add_stock_to_bin,
+    add_sub_bin,
     api_scan_bin,
     bin_detail,
-    register_bin_barcode,
-    add_sub_bin,
-    register_sub_bin_barcode,
+    bin_scan,
+    bin_setup,
+    copy_stock_to_bin,
     delete_sub_bin,
+    drawer_label_print,
     print_bin_grid,
+    register_bin_barcode,
+    register_sub_bin_barcode,
+    set_stock_quantity,
+    set_stock_sub_bin,
     update_drawer_bins,
 )
 from .labels import (
+    print_handle_labels,
+    handle_label_test,
     labels,
     generate_and_print_labels,
     print_labels,
@@ -159,6 +166,7 @@ from .setup import (
     setup_ai,
     setup_finish,
 )
+from .stats import bin_contents, free_space, stats
 from .reference import (
     reference_list,
     reference_manage,
@@ -181,6 +189,7 @@ from .lights import (
     led_set_defaults,
     led_room_light,
     led_demo,
+    led_power,
 )
 
 __all__ = [
@@ -320,4 +329,6 @@ __all__ = [
     "led_set_defaults",
     "led_room_light",
     "led_demo",
+    "led_power",
+    "drawer_label_print",
 ]

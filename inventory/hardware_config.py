@@ -48,6 +48,15 @@ def printer_key() -> str:
     return _value("label_printer_key", "LABEL_PRINTER_KEY")
 
 
+def bin_display_url() -> str:
+    """Where the ESP32 with the 7-segment display listens (see esp32-bin-display/)."""
+    return _value("bin_display_url", "BIN_DISPLAY_URL")
+
+
+def bin_display_key() -> str:
+    return _value("bin_display_key", "BIN_DISPLAY_KEY")
+
+
 def printer_driver() -> str:
     """Which printer language to produce. 'zpl' unless the owner has said otherwise.
 
@@ -81,6 +90,14 @@ def has_leds() -> bool:
 
 def has_printer() -> bool:
     return bool(printer_url())
+
+
+def has_bin_display() -> bool:
+    return bool(bin_display_url())
+
+
+def bin_display_source() -> str:
+    return _source("bin_display_url", "BIN_DISPLAY_URL")
 
 
 def led_source() -> str:

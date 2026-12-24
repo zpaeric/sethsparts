@@ -2,7 +2,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from ..models import Bin
+from ..models import Bin, Container, Drawer
 from .factories import make_container, make_drawer, make_user
 
 
@@ -24,8 +24,11 @@ class BinGridPrintTests(TestCase):
     def test_grid_page_renders(self):
         resp = self.client.get(reverse("inventory:print_bin_grid", kwargs={"pk": self.drawer.pk}))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Bin 1")
-        self.assertContains(resp, "Bin 16")
+        self.assertContains(resp, 'class="num">1<')
+        self.assertContains(resp, 'class="num">16<')
+        # the number is the big element; the barcode sits under it
+        self.assertLess(resp.content.decode().index('class="num">1<'),
+                        resp.content.decode().index("barcode"))
 
     def test_non_bin_drawer_is_redirected(self):
         drawer = make_drawer(make_container(number=119), label="drawer a", bin_count=0)
@@ -55,3 +58,25 @@ class BinGridPrintTests(TestCase):
         )
         self.drawer.refresh_from_db()
         self.assertEqual(self.drawer.bin_count, 100)
+
+
+class BinGridWidthTests(TestCase):
+    """The bin grid is as wide as the drawer says. A rolling-rack 6 qt box is 2 across by
+    4 deep, so bin 3 starts a new row; a cabinet is 4 across. This was silently hardcoded
+    to 4, which put every bin of a 2-wide box in the wrong row."""
+
+    def test_two_across_four_deep(self):
+        c = Container.objects.create(number=3, name="Rolling Rack 1", container_type="cabinets")
+        d = Drawer.objects.create(container=c, label="row01 box01", bin_count=8, bin_columns=2)
+        bins = [Bin.objects.create(drawer=d, bin_number=n) for n in range(1, 9)]
+        self.assertEqual((bins[0].bin_row, bins[0].bin_column), (1, 1))
+        self.assertEqual((bins[1].bin_row, bins[1].bin_column), (1, 2))
+        self.assertEqual((bins[4].bin_row, bins[4].bin_column), (3, 1))
+        self.assertEqual((bins[7].bin_row, bins[7].bin_column), (4, 2))
+
+    def test_four_across_is_unchanged(self):
+        c = Container.objects.create(number=1, name="Parts Cabinets", container_type="cabinets")
+        d = Drawer.objects.create(container=c, label="drawer 01", bin_count=16, bin_columns=4)
+        bins = [Bin.objects.create(drawer=d, bin_number=n) for n in range(1, 17)]
+        self.assertEqual((bins[5].bin_row, bins[5].bin_column), (2, 2))
+        self.assertEqual((bins[15].bin_row, bins[15].bin_column), (4, 4))

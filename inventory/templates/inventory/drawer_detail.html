@@ -28,7 +28,7 @@
 {% if bins %}
 <div class="card">
   <h2>Bins ({{ bins|length }})</h2>
-  <p class="no-print"><a href="{% url 'inventory:print_bin_grid' drawer.pk %}" class="btn secondary">Print all {{ drawer.bin_count }} bin labels (grid sheet)</a></p>
+  <p class="no-print"><a href="{% url 'inventory:print_bin_grid' drawer.pk %}" class="btn secondary">Print all {{ drawer.bin_count }} bin labels (grid sheet)</a> <a href="{% url 'inventory:drawer_label_print' drawer.pk %}" class="btn secondary">Print box label</a></p>
   <form method="post" action="{% url 'inventory:update_drawer_bins' drawer.pk %}" class="no-print" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px">
     {% csrf_token %}
     <span><label class="muted">Bins</label><br><input type="text" inputmode="numeric" name="bin_count" value="{{ drawer.bin_count }}" style="width:70px"></span>

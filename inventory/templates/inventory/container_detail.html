@@ -6,6 +6,7 @@
   <p class="muted">{{ container.container_type }}{% if container.dimensions %} · {{ container.dimensions }}{% endif %}{% if container.location %} · originally in {{ container.location }}{% endif %}</p>
   {% if container.notes %}<p class="muted">{{ container.notes }}</p>{% endif %}
   <p class="no-print"><a href="{% url 'inventory:part_intake' %}?container={{ container.number }}" class="btn">+ Add a part here</a></p>
+  <p class="no-print"><a href="{% url 'inventory:print_handle_labels' container.number %}" class="btn secondary">Print handle labels (1 × 4 in)</a></p>
   <p class="no-print"><a href="{% url 'inventory:delete_container' container.number %}" class="muted">Delete this container…</a></p>
 
   {% if container.barcode_id %}
