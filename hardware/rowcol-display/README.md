@@ -19,8 +19,14 @@ and is a different board.
 
 ## Display options
 
-The board can take a smaller display module in place of the TM1637. Notes on the
-alternative will be added here as the board is documented further.
+Two module sizes, the same chip. Both are four-digit displays driven by a TM1637 over
+the same two wires, so the wiring and the firmware are identical — only the footprint
+on the board changes:
+
+| module | size | notes |
+|---|---|---|
+| standard | 50 × 20 mm | four digits, colon in the centre |
+| small | 30 × 14 mm | four digits, colon in the centre |
 
 ## Relationship to the firmware
 
