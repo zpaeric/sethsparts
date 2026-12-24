@@ -19,9 +19,9 @@ and is a different board.
 
 ## Display options
 
-Two module sizes, the same chip. Both are four-digit displays driven by a TM1637 over
-the same two wires, so the wiring and the firmware are identical — only the footprint
-on the board changes:
+Two module sizes, the same TM1637 chip. The pin order differs slightly between the two
+modules, but the PCB footprint accounts for it and routes each pad to the right signal
+and power lines — so the firmware is the same for both:
 
 | module | size | notes |
 |---|---|---|
