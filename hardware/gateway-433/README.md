@@ -6,7 +6,10 @@ transmitter and the switching for the 5 V supplies behind the displays.
 - **Revision:** V1_2 (fabrication files dated 2026-11-30). V1_0 is superseded.
 - **MCU:** ESP32 module, USB for power/programming.
 - **RF:** 433 MHz OOK transmitter on **GPIO 25**, supplied from 5 V (VIN), 17.3 cm wire antenna.
-  An optional AHCT125 (or NPN) level shifter is documented in `schematic-gateway-433.svg` and
+  The ESP32 is a 3.3 V part and the transmitter wants 5 V data, so a **level shifter is
+  required** — the AHCT125 is not optional. (An NPN stage is documented as an alternative:
+  `firmware/schematics/schematic-tx-levelshift-npn.svg`.) Wiring diagrams:
+  `schematic-gateway-433.svg`, `schematic-gateway-ahct1g125.svg`,
   `schematic-tx-levelshift-ahct125.svg` in `firmware/schematics/`.
 - **Outlets:** two switched outlets (the 60 A supply and its companion) driven by the learned
   433 codes; the gateway switches them on for a locate and off after three idle hours.
