@@ -13,9 +13,9 @@ and is a different board.
 | File | What it is |
 |---|---|
 | `RowColDisplay.kicad_pro` / `.kicad_sch` / `.kicad_pcb` | KiCad project — open the `.kicad_pro` to edit |
-
-No fabrication files are archived here yet; export them from the project when the board is
-next revised.
+| `RowColDisplay-*.gbr`, `*.drl`, `-job.gbrjob` | Gerber, drill and job files for Rev 1.2 (dated 2026-11-08) |
+| `gerbers.zip` | The same fabrication files in one archive for the fab's upload page |
+| `RowColDisplay-v1_1.pdf` | Plot of the earlier Rev 1.1 schematic, kept for reference |
 
 ## Relationship to the firmware
 
