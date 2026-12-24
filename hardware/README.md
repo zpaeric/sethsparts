@@ -6,7 +6,7 @@ fabrication files where archived) plus a README; the matching firmware lives und
 | board | folder | firmware |
 |---|---|---|
 | Gateway Rev 1.2 — ESP32 + 433 MHz outlet control | `gateway-433/` | `firmware/bin_gateway/` |
-| RowColDisplay — ESP32 + two TM1637 displays for the racks | `rowcol-display/` | `firmware/bin_display/` |
+| RowColDisplay — ESP32 + a TM1637 display for the racks | `rowcol-display/` | `firmware/bin_display/` |
 | Seven-segment display for each cabinet | — (off-the-shelf ESP32 + TM1637) | `firmware/bin_display/` |
 
 Two LED Controller boards are in service (one driving channels 0–3, one channels 4–5);

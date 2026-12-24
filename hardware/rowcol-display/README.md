@@ -1,8 +1,7 @@
 # RowColDisplay — rack readout board
 
-A carrier board for the rolling racks: an ESP32 30-pin module and **two TM1637 four-digit
-seven-segment displays**, one for the row and one for the column (or drawer ordinal and bin),
-powered from +5 V.
+A carrier board for the rolling racks: an ESP32 30-pin module and a **TM1637 four-digit
+seven-segment display** showing the located drawer, powered from +5 V.
 
 Sibling of the gateway board (`hardware/gateway-433/`): the gateway sends the location over
 ESP-NOW, this board shows it.
@@ -18,9 +17,10 @@ ESP-NOW, this board shows it.
 
 ## Display options
 
-Two module sizes, the same TM1637 chip. The pin order differs slightly between the two
-modules, but the PCB footprint accounts for it and routes each pad to the right signal
-and power lines — so the firmware is the same for both:
+One display position, two module sizes. The board carries headers for both, so either module
+can be fitted — standard or small — and either way it is the same TM1637 chip. The pin order
+differs slightly between the two modules, but the footprint accounts for it and routes each
+pad to the right signal and power lines — so the firmware is the same for both:
 
 | module | size | notes |
 |---|---|---|
@@ -29,7 +29,6 @@ and power lines — so the firmware is the same for both:
 
 ## Relationship to the firmware
 
-The display firmware is `firmware/bin_display/` (TM1637 `CLK` on GPIO 25, `DIO` on GPIO 26 for the
-single-display cabinet units), which speaks the ESP-NOW protocol described in
-`firmware/README.md`. This board carries two displays; check the schematic for how the second
-TM1637 is wired before flashing it.
+The display firmware is `firmware/bin_display/` (TM1637 `CLK` on GPIO 25, `DIO` on GPIO 26),
+which speaks the ESP-NOW protocol described in `firmware/README.md`. One display per board, so
+it runs unmodified — `MY_GROUP` is the only thing to set.
