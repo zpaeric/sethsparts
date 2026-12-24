@@ -17,6 +17,11 @@ and is a different board.
 | `gerbers.zip` | The same fabrication files in one archive for the fab's upload page |
 | `RowColDisplay-v1_1.pdf` | Plot of the earlier Rev 1.1 schematic, kept for reference |
 
+## Display options
+
+The board can take a smaller display module in place of the TM1637. Notes on the
+alternative will be added here as the board is documented further.
+
 ## Relationship to the firmware
 
 The display firmware is `firmware/bin_display/` (TM1637 `CLK` on GPIO 25, `DIO` on GPIO 26 for the
