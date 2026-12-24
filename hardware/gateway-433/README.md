@@ -20,8 +20,9 @@ transmitter and the switching for the 5 V supplies behind the displays.
 | `*.gbr`, `*.drl`, `*.gbrjob` | Gerber, drill and job files exactly as sent to fabrication |
 | `gerbers.zip` | The same files in one archive for the fab's upload page |
 
-KiCad source files (`.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) are not in this folder yet — the
-revision was archived as gerbers only. Add them here when the project is next opened.
+| `BIN_Gateway_ESP32_433Mhz.kicad_pro` / `.kicad_sch` / `.kicad_pcb` | KiCad project — open the `.kicad_pro` to edit the schematic and board |
+
+The schematic embeds its custom `esp32_30pin_revised` symbol and the board embeds its footprints, so it opens on a machine with stock KiCad libraries.
 
 ## Firmware
 
