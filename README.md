@@ -1,5 +1,7 @@
 # Seth's Parts
 
+> **This is a fork** of sethmills/sethsparts for Eric's workshop — see [FORK.md](FORK.md) for what changed here.
+
 A self-hosted inventory system for a home workshop — parts, tools, and general
 storage — originally imported from a spreadsheet, now a full Django app with
 barcode scanning, BOM/build tracking, LED "find the part" cabinet indicators,
