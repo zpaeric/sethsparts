@@ -18,7 +18,7 @@ from django.urls import reverse
 from inventory.models import DrawerLedSegment
 from inventory.views import _locate_drawer
 
-from .factories import make_container, make_drawer, make_part, make_stock, make_user
+from .factories import make_bin, make_container, make_drawer, make_part, make_stock, make_user
 
 LED_ON = override_settings(LED_CONTROLLER_URL="https://led.example.test", LED_CONTROLLER_KEY="secret")
 
@@ -176,8 +176,11 @@ class LocateViewsTests(TestCase):
     @LED_ON
     @mock.patch("requests.post")
     def test_stock_item_locate_passes_its_bin_row(self, post):
-        """A part with a known bin conveys row detail to the animation."""
+        """A part with a known bin conveys row detail to the animation -- but only in a
+        divided drawer, where the readout means something."""
         post.return_value.raise_for_status.return_value = None
+        for number in range(1, 17):
+            make_bin(self.drawer, number)
         segment(self.drawer, "cabinet1-left")
         segment(self.drawer, "cabinet1-right")
         stock = make_stock(make_part(), self.container, drawer=self.drawer, quantity=1, bin_number=13)
@@ -187,6 +190,20 @@ class LocateViewsTests(TestCase):
         payloads = {c.kwargs["json"]["strip"]: c.kwargs["json"] for c in post.call_args_list}
         self.assertEqual(payloads["cabinet1-left"]["row"], 4)   # bin 13 -> row 4
         self.assertEqual(payloads["cabinet1-right"]["col"], 1)  # bin 13 -> column 1
+
+    @LED_ON
+    @mock.patch("requests.post")
+    def test_single_bin_drawer_sends_no_row(self, post):
+        """One bin per drawer: the row/column readout would be a single stray LED."""
+        post.return_value.raise_for_status.return_value = None
+        make_bin(self.drawer, 1)
+        segment(self.drawer, "cabinet1-left")
+        stock = make_stock(make_part(), self.container, drawer=self.drawer, quantity=1, bin_number=1)
+
+        self.client.post(reverse("inventory:locate_stock_item", args=[stock.pk]))
+
+        self.assertNotIn("row", post.call_args_list[0].kwargs["json"])
+        self.assertNotIn("col", post.call_args_list[0].kwargs["json"])
 
     @LED_ON
     @mock.patch("requests.post")
