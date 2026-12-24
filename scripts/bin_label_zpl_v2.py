@@ -123,7 +123,7 @@ def main():
             img = landscape_label(b.bin_number, code, b.drawer.label)
         blocks.append(to_zpl(img, PAGE_W, PAGE_H, args.pitch))
 
-    with open(args.out, "w") as fh:
+    with open(args.out, "w", encoding="utf-8") as fh:
         fh.write("\n".join(blocks))
     print(f"  {args.out}: {len(blocks)} labels, {os.path.getsize(args.out)/1024:.0f} KB, "
           f"{PAGE_W}x{PAGE_H} dots, pitch {args.pitch}")

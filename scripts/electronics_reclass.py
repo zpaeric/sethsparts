@@ -62,7 +62,7 @@ print(f"  Electronics parts: {len(plan)}")
 for label in sorted(counts, key=lambda k: -counts[k]):
     print(f"    {counts[label]:4}  {label}")
 
-with open("/tmp/electronics_reclass.csv", "w", newline="") as fh:
+with open("/tmp/electronics_reclass.csv", "w", newline="", encoding="utf-8") as fh:
     writer = csv.writer(fh)
     writer.writerow(["part", "from", "to"])
     for part, label in sorted(plan, key=lambda pair: (pair[1], pair[0].name)):

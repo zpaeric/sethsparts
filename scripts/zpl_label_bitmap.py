@@ -99,7 +99,7 @@ if __name__ == "__main__":
         turned = img.rotate(-90 if clockwise else 90, expand=True)
         zpl = to_zpl(turned, bw=SHORT, bh=LONG)
     path = f"/tmp/handle_{code}.zpl"
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write(zpl)
     print(f"  {path}: {len(zpl)} bytes, raster {SHORT}x{LONG} dots, "
           f"{'clockwise' if clockwise else 'anticlockwise'} rotation")

@@ -98,7 +98,7 @@ def main():
         codes.append(code)
         blocks.append(to_zpl(label(b.bin_number, code, b.drawer.label), PAGE_W, PAGE_H, args.pitch))
 
-    with open(args.out, "w") as fh:
+    with open(args.out, "w", encoding="utf-8") as fh:
         fh.write("\n".join(blocks))
     print(f"  {args.drawer_label}: {len(blocks)} labels ({codes[0]} .. {codes[-1]}), "
           f"{os.path.getsize(args.out)/1024/1024:.2f} MB, pitch {args.pitch}")

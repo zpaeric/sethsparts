@@ -95,7 +95,7 @@ def main():
         code = b.barcode_id or f"B{b.drawer.container.number}D{b.bin_number:02d}"
         blocks.append(to_zpl(bin_label(b.bin_number, code, b.drawer.label), W, H, args.pitch))
 
-    with open(args.out, "w") as fh:
+    with open(args.out, "w", encoding="utf-8") as fh:
         fh.write("\n".join(blocks))
     print(f"  {args.out}: {len(blocks)} labels, {os.path.getsize(args.out)/1024:.0f} KB, "
           f"{W}x{H} dots, pitch {args.pitch}")

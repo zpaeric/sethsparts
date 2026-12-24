@@ -427,7 +427,9 @@ def led_demo(request):
                 mark = [segment.led_start_index, segment.led_count]
                 if mark not in marks:
                     marks.append(mark)
-            payload["segments"] = {strip: sorted(marks) for strip, marks in segments.items() if marks}
+            marks_by_strip = {strip: sorted(marks) for strip, marks in segments.items() if marks}
+            if marks_by_strip:
+                payload["segments"] = marks_by_strip
         ok, error = _led_post("demo", payload)
         if ok:
             if on:

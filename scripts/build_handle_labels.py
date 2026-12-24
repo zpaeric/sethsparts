@@ -47,7 +47,7 @@ def main():
         block = to_zpl(img, bw=LONG, bh=args.pitch).replace("^LH0,0", "^LH0,0\n^MNW")
         blocks.append(block)
 
-    with open(args.out, "w") as fh:
+    with open(args.out, "w", encoding="utf-8") as fh:
         fh.write("\n".join(blocks))
 
     first = drawers[args.start - 1]

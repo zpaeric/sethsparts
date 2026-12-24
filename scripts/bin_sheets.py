@@ -220,7 +220,7 @@ def main():
 
     if not blocks:
         raise SystemExit("nothing matched that sheet number")
-    with open(args.out, "w") as fh:
+    with open(args.out, "w", encoding="utf-8") as fh:
         fh.write("\n".join(blocks))
     print(f"  {args.out}: {len(blocks)} sheet(s), {os.path.getsize(args.out)/1024/1024:.2f} MB")
 

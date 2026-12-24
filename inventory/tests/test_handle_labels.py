@@ -39,7 +39,7 @@ class HandleLabelTests(TestCase):
         html = self.get().content.decode()
         self.assertIn("@page", html)
         self.assertIn("4in 1in", html)
-        self.assertIn("/barcode/", html)
+        self.assertIn('alt="B2D1"', html)   # inline SVG barcode, not a /barcode/ URL
 
     def test_an_unknown_container_is_a_404(self):
         self.assertEqual(self.get(number=99).status_code, 404)

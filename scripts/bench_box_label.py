@@ -2,6 +2,7 @@
 import argparse
 import io
 import os
+from pathlib import Path
 
 import barcode
 from barcode.writer import ImageWriter
@@ -83,7 +84,6 @@ if __name__ == "__main__":
     payload = b"".join(to_zpl(render(n)) for n in ordinals)
     out = args.out or (f"/tmp/box{ordinals[0]:02d}.zpl" if len(ordinals) == 1
                        else f"/tmp/box{ordinals[0]:02d}-{ordinals[-1]:02d}.zpl")
-    with open(out, "wb") as fh:
-        fh.write(payload)
+    Path(out).write_bytes(payload)   # binary: no text encoding to state
     print(f"  wrote {out}: {len(ordinals)} label(s) {ordinals[0]}-{ordinals[-1]}, "
           f"{os.path.getsize(out)} bytes")
