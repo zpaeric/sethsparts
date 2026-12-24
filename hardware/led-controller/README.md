@@ -5,21 +5,30 @@ A carrier board for the **Adafruit Feather RP2040 Scorpio**. The Feather sits in
 pluggable terminal blocks (5 V, data, GND), each channel with its own bulk electrolytic
 capacitor.
 
-Two boards are in service in the shop: one drives channels 0–3 (the two rolling racks), the
-other channels 4–5 (the bench rack).
+Two boards are in service in the shop: one drives eight channels for the two cabinets
+(containers 1 and 2), the other drives six channels for rolling racks 1 and 2 and the
+bench rack (containers 3, 4 and 5).
 
 ## Channels as wired
 
-| Channel | Strip | LEDs |
-|---|---|---|
-| NEO0 | rack1-left (rolling rack 1) | 50 |
-| NEO1 | rack1-right (rolling rack 1) | 50 |
-| NEO2 | rack2-left (rolling rack 2) | 50 |
-| NEO3 | rack2-right (rolling rack 2) | 50 |
-| NEO4 | rack3-left (bench rack) | 23 |
-| NEO5 | rack3-right (bench rack) | 23 |
-| NEO6 | spare | — |
-| NEO7 | spare | — |
+| Board | Channel | Strip | Serves |
+|---|---|---|---|
+| cabinets | NEO0 | string0 | container 1 — Cabinets |
+| cabinets | NEO1 | string1 | container 1 — Cabinets |
+| cabinets | NEO2 | string2 | container 1 — Cabinets |
+| cabinets | NEO3 | string3 | container 1 — Cabinets |
+| cabinets | NEO4 | string4 | container 1 — Cabinets |
+| cabinets | NEO5 | string5 | container 2 — Cabinets — Screws |
+| cabinets | NEO6 | string6 | container 2 — Cabinets — Screws |
+| cabinets | NEO7 | string7 | container 2 — Cabinets — Screws |
+| racks | NEO0 | rack1-left | container 3 — rolling rack 1 |
+| racks | NEO1 | rack1-right | container 3 — rolling rack 1 |
+| racks | NEO2 | rack2-left | container 4 — rolling rack 2 |
+| racks | NEO3 | rack2-right | container 4 — rolling rack 2 |
+| racks | NEO4 | rack3-left | container 5 — bench rack |
+| racks | NEO5 | rack3-right | container 5 — bench rack |
+
+Channels NEO6 and NEO7 of the racks board are unused.
 
 ## Files
 
