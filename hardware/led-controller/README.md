@@ -34,6 +34,9 @@ footprint; the footprint library it came from is not in this repository.
 
 ## Firmware
 
-The Feather runs CircuitPython (`scorpio-firmware/code.py` on the Pi), driven over HTTP by the
-Pi-side service that the parts app calls when a locate is triggered. The firmware and the
-server are not part of this repository yet.
+The Feather runs CircuitPython (the Feather's `board.NEOPIXEL0`–`NEOPIXEL7` pins are the
+eight channels), driven over HTTP by a Pi-side service that the parts app calls on a
+locate. That firmware is specific to this shop — it hard-codes how many LEDs each strip
+has, the strip spacing and the strip map — so it is not published with the board: flashing
+a new Scorpio means setting those values for your own strips. The board itself needs
+nothing but the Feather in its socket and 5 V on the terminal.
