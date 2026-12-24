@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 980" width="1300" height="980" font-family="ui-sans-serif, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+  <rect width="1300" height="980" fill="#fbfaf7"/>
+
+  <text x="40" y="50" font-size="25" font-weight="700" fill="#1a1a1a">Power node — wiring, before anything is built</text>
+  <text x="40" y="78" font-size="15" fill="#555">One ESP32 devkit: sends the 433 codes, learns from your remote, and reads the 5 V rail.</text>
+  <text x="40" y="98" font-size="13" fill="#888">Sketch: bin_power · board: "ESP32 Dev Module" · serial monitor 115200</text>
+
+  <!-- ============ ESP32 ============ -->
+  <rect x="60" y="150" width="270" height="600" rx="10" fill="#fff" stroke="#1f6feb" stroke-width="2.5"/>
+  <text x="195" y="182" font-size="17" font-weight="700" fill="#1f6feb" text-anchor="middle">ESP32 devkit</text>
+  <text x="195" y="203" font-size="12" fill="#666" text-anchor="middle">USB-C, own 5 V supply</text>
+  <line x1="86" y1="220" x2="304" y2="220" stroke="#e2e2e2"/>
+
+  <text x="86" y="250" font-size="13.5" fill="#c0392b">5 V (VIN or 5V pin)</text>
+  <text x="86" y="282" font-size="13.5" fill="#111">GPIO 25</text>
+  <text x="86" y="314" font-size="13.5" fill="#111">GND</text>
+  <line x1="86" y1="330" x2="304" y2="330" stroke="#e2e2e2"/>
+  <text x="86" y="360" font-size="13.5" fill="#7d3c98">3V3 out</text>
+  <text x="86" y="392" font-size="13.5" fill="#111">GPIO 27</text>
+  <text x="86" y="424" font-size="13.5" fill="#111">GND</text>
+  <line x1="86" y1="440" x2="304" y2="440" stroke="#e2e2e2"/>
+  <text x="86" y="472" font-size="13.5" font-weight="700" fill="#111">GPIO 34  (ADC1)</text>
+  <text x="86" y="494" font-size="11.5" fill="#888">input only — that is fine here</text>
+  <line x1="86" y1="510" x2="304" y2="510" stroke="#e2e2e2"/>
+  <text x="86" y="542" font-size="13.5" fill="#111">GPIO 26</text>
+  <text x="86" y="574" font-size="13.5" fill="#111">GND</text>
+  <line x1="86" y1="590" x2="304" y2="590" stroke="#e2e2e2"/>
+  <text x="86" y="620" font-size="13.5" fill="#111">GPIO 2</text>
+  <text x="86" y="642" font-size="11.5" fill="#888">the devkit&#39;s own LED —</text>
+  <text x="86" y="660" font-size="11.5" fill="#888">nothing to wire</text>
+
+  <!-- ============ 433 TX ============ -->
+  <rect x="700" y="150" width="330" height="180" rx="8" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <text x="865" y="180" font-size="16" font-weight="700" fill="#111" text-anchor="middle">433 MHz transmitter</text>
+  <text x="865" y="200" font-size="12" fill="#666" text-anchor="middle">FS1000A / XY-FST</text>
+  <line x1="726" y1="214" x2="1004" y2="214" stroke="#e2e2e2"/>
+  <text x="726" y="240" font-size="13" fill="#c0392b">VCC → <tspan font-weight="700">5 V</tspan> (more range than 3V3)</text>
+  <text x="726" y="266" font-size="13" fill="#111">DATA → GPIO 25</text>
+  <text x="726" y="292" font-size="13" fill="#111">GND → GND</text>
+  <text x="726" y="316" font-size="11.5" fill="#e67e22">ANT → a 17 cm straight wire</text>
+
+  <!-- ============ 433 RX ============ -->
+  <rect x="700" y="360" width="330" height="200" rx="8" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <text x="865" y="390" font-size="16" font-weight="700" fill="#111" text-anchor="middle">433 MHz receiver</text>
+  <text x="865" y="410" font-size="12" fill="#666" text-anchor="middle">RXB6 or XY-MK-5V</text>
+  <line x1="726" y1="424" x2="1004" y2="424" stroke="#e2e2e2"/>
+  <text x="726" y="450" font-size="13" fill="#7d3c98">VCC → <tspan font-weight="700">3V3, NOT 5 V</tspan></text>
+  <text x="726" y="472" font-size="11" fill="#e67e22">at 5 V its DATA output swings to 5 V, into a 3.3 V pin</text>
+  <text x="726" y="498" font-size="13" fill="#111">DATA → GPIO 27</text>
+  <text x="726" y="524" font-size="13" fill="#111">GND → GND</text>
+  <text x="726" y="548" font-size="11.5" fill="#888">only needed for the one-time learn</text>
+
+  <!-- ============ divider ============ -->
+  <rect x="700" y="570" width="560" height="200" rx="8" fill="#fff" stroke="#c0392b" stroke-width="2.5"/>
+  <text x="718" y="598" font-size="15" font-weight="700" fill="#c0392b">Rail sense — on the PSU&#39;s 5 V output</text>
+  <text x="718" y="626" font-size="13" fill="#111">PSU +5 V ──[ 10 kΩ ]──┬── GPIO 34</text>
+  <text x="718" y="648" font-size="13" fill="#111">                      │</text>
+  <text x="718" y="670" font-size="13" fill="#111">                 [ 15 kΩ ]  [ 3.3 V TVS ]  [ 100 nF ]</text>
+  <text x="718" y="692" font-size="13" fill="#111">                      │</text>
+  <text x="718" y="714" font-size="13" fill="#111">PSU  0 V ─────────────┴── and the node&#39;s GND</text>
+  <text x="718" y="740" font-size="11.5" fill="#e67e22">5 V × 15/25 = 3.0 V at the pin. The 10 kΩ limits a fault to 0.5 mA.</text>
+  <text x="718" y="758" font-size="11.5" fill="#888">No divider yet? Tie GPIO 34 to GND, or it floats and reads nonsense.</text>
+
+  <!-- ============ button ============ -->
+  <rect x="700" y="800" width="330" height="120" rx="8" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <text x="865" y="828" font-size="16" font-weight="700" fill="#111" text-anchor="middle">Button</text>
+  <line x1="726" y1="842" x2="1004" y2="842" stroke="#e2e2e2"/>
+  <text x="726" y="866" font-size="13" fill="#111">one side → GPIO 26</text>
+  <text x="726" y="890" font-size="13" fill="#111">other side → GND</text>
+  <text x="726" y="910" font-size="11.5" fill="#888">internal pull-up, no resistor</text>
+
+  <!-- ============ wires ============ -->
+  <!-- 5 V, GPIO 25, GND into the transmitter -->
+  <line x1="330" y1="243" x2="700" y2="243" stroke="#c0392b" stroke-width="2.5"/>
+  <line x1="330" y1="275" x2="700" y2="275" stroke="#1f6feb" stroke-width="2.5"/>
+  <line x1="330" y1="307" x2="700" y2="307" stroke="#333" stroke-width="2.5"/>
+
+  <!-- 3V3 down into the receiver's VCC, GPIO 27 and GND straight across -->
+  <line x1="330" y1="353" x2="352" y2="353" stroke="#7d3c98" stroke-width="2.5"/>
+  <line x1="352" y1="353" x2="352" y2="458" stroke="#7d3c98" stroke-width="2.5"/>
+  <line x1="352" y1="458" x2="700" y2="458" stroke="#7d3c98" stroke-width="2.5"/>
+  <line x1="330" y1="385" x2="700" y2="385" stroke="#1f6feb" stroke-width="2.5"/>
+  <line x1="330" y1="417" x2="700" y2="417" stroke="#333" stroke-width="2.5"/>
+
+  <!-- GPIO 34 down into the divider -->
+  <line x1="330" y1="465" x2="674" y2="465" stroke="#c0392b" stroke-width="2.5"/>
+  <line x1="674" y1="465" x2="674" y2="626" stroke="#c0392b" stroke-width="2.5"/>
+  <line x1="674" y1="626" x2="700" y2="626" stroke="#c0392b" stroke-width="2.5"/>
+
+  <!-- GPIO 26 down into the button, and its GND -->
+  <line x1="330" y1="535" x2="648" y2="535" stroke="#1f6feb" stroke-width="2.5"/>
+  <line x1="648" y1="535" x2="648" y2="866" stroke="#1f6feb" stroke-width="2.5"/>
+  <line x1="648" y1="866" x2="700" y2="866" stroke="#1f6feb" stroke-width="2.5"/>
+
+  <!-- ============ notes ============ -->
+  <rect x="40" y="790" width="556" height="150" rx="10" fill="#fff8ee" stroke="#e67e22" stroke-width="1.6"/>
+  <text x="58" y="818" font-size="14" font-weight="700" fill="#b35c00">Three things that matter more than the software</text>
+  <text x="58" y="842" font-size="12.5" fill="#444">1. The node runs from its <tspan font-weight="700">own 5 V adapter</tspan> — never from the switched rail,</text>
+  <text x="58" y="860" font-size="12.5" fill="#444">    or it dies with the load and nothing can switch anything back on.</text>
+  <text x="58" y="884" font-size="12.5" fill="#444">2. <tspan font-weight="700">All grounds are common</tspan>: the node, both 433 modules, and the PSU&#39;s 0 V.</text>
+  <text x="58" y="908" font-size="12.5" fill="#444">3. Solder the modules; keep the leads short. On a breadboard, 433 MHz</text>
+  <text x="58" y="926" font-size="12.5" fill="#444">    range collapses and the learn step gets flaky.</text>
+
+  <rect x="1080" y="150" width="180" height="340" rx="10" fill="#f2f8ff" stroke="#1f6feb" stroke-width="1.8"/>
+  <text x="1170" y="178" font-size="13.5" font-weight="700" fill="#1f6feb" text-anchor="middle">Quick check</text>
+  <line x1="1098" y1="190" x2="1242" y2="190" stroke="#cddffa"/>
+  <text x="1098" y="214" font-size="11.5" fill="#333">hold 2 s</text>
+  <text x="1098" y="230" font-size="11.5" fill="#666">learn the remote</text>
+  <text x="1098" y="256" font-size="11.5" fill="#333">short press</text>
+  <text x="1098" y="272" font-size="11.5" fill="#666">switches the outlet</text>
+  <text x="1098" y="298" font-size="11.5" fill="#333">idle blink</text>
+  <text x="1098" y="314" font-size="11.5" fill="#666">no codes learned yet</text>
+  <text x="1098" y="340" font-size="11.5" fill="#333">3 blinks</text>
+  <text x="1098" y="356" font-size="11.5" fill="#666">learned and saved</text>
+  <text x="1098" y="382" font-size="11.5" fill="#333">6 blinks</text>
+  <text x="1098" y="398" font-size="11.5" fill="#666">learn timed out</text>
+  <text x="1098" y="428" font-size="11" fill="#888">Serial shows every</text>
+  <text x="1098" y="444" font-size="11" fill="#888">step as it happens.</text>
+
+  <text x="1260" y="964" font-size="11" fill="#aaa" text-anchor="end">pin numbers match bin_power.ino — change one, change both</text>
+</svg>

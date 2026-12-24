@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 620" width="1300" height="620" font-family="ui-sans-serif, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+  <rect width="1300" height="620" fill="#fbfbf9"/>
+  <text x="44" y="52" font-size="26" font-weight="700" fill="#111">433 MHz transmitter on the bin-display master</text>
+  <text x="44" y="78" font-size="13.5" fill="#666">Transmit only. The remote's codes are learned on a bench setup and pasted in as constants, so the master needs no receiver.</text>
+
+  <!-- ============ ESP32 ============ -->
+  <rect x="60" y="130" width="310" height="290" rx="9" fill="#ffffff" stroke="#222" stroke-width="2.5"/>
+  <text x="80" y="162" font-size="15" font-weight="700" fill="#111">ESP32 devkit</text>
+  <text x="80" y="182" font-size="11" fill="#777">USB-C 5 V · WiFi + ESP-NOW · outlet timer</text>
+
+  <g font-size="12.5" fill="#111">
+    <text x="90" y="222">5 V (USB)</text><text x="350" y="222" text-anchor="end" fill="#a12b1e" font-weight="600">5 V</text>
+    <text x="90" y="272">GPIO 25</text><text x="350" y="272" text-anchor="end" fill="#1f4faa" font-weight="600">433 data</text>
+    <text x="90" y="322">GND</text><text x="350" y="322" text-anchor="end" fill="#444">0 V</text>
+    <text x="90" y="392" font-size="11.5" fill="#777">GPIO 34 stays free if rail sensing is ever added</text>
+  </g>
+
+  <!-- ============ TX ============ -->
+  <rect x="700" y="150" width="330" height="220" rx="9" fill="#ffffff" stroke="#222" stroke-width="2.5"/>
+  <text x="720" y="182" font-size="15" font-weight="700" fill="#111">FS1000A — transmitter</text>
+  <text x="720" y="202" font-size="11" fill="#777">3–12 V part; 5 V gives useful range</text>
+  <g font-size="12.5" fill="#111">
+    <text x="720" y="250">VCC</text><text x="1000" y="250" text-anchor="end" fill="#a12b1e">5 V</text>
+    <text x="720" y="300">DATA</text><text x="1000" y="300" text-anchor="end" fill="#1f4faa">GPIO 25</text>
+    <text x="720" y="350">GND</text><text x="1000" y="350" text-anchor="end" fill="#444">GND</text>
+  </g>
+  <text x="1060" y="252" font-size="11" fill="#555">ANT</text>
+  <line x1="1095" y1="248" x2="1250" y2="248" stroke="#111" stroke-width="2.5"/>
+  <text x="1060" y="276" font-size="10" fill="#777">17.3 cm wire</text>
+
+  <!-- ============ wires ============ -->
+  <polyline points="370,222 520,222 520,250 700,250" fill="none" stroke="#a12b1e" stroke-width="2.5"/>
+  <polyline points="370,272 560,272 560,300 700,300" fill="none" stroke="#1f4faa" stroke-width="2.5"/>
+  <polyline points="370,322 600,322 600,350 700,350" fill="none" stroke="#444" stroke-width="2.5"/>
+
+  <!-- ============ notes ============ -->
+  <rect x="60" y="450" width="600" height="140" rx="9" fill="#ffffff" stroke="#c9c9c2" stroke-width="1.5"/>
+  <text x="82" y="480" font-size="14" font-weight="700" fill="#111">What the master does with it</text>
+  <text x="82" y="506" font-size="11.5" fill="#444">• /power?on=1 sends the ON code, /power?on=0 sends OFF — five repeats, like the remote.</text>
+  <text x="82" y="530" font-size="11.5" fill="#444">• Every Locate (the /bin push) and every /activity call restarts a three-hour clock.</text>
+  <text x="82" y="554" font-size="11.5" fill="#444">• Three hours with neither switches the outlet off, on this board's own clock.</text>
+  <text x="82" y="578" font-size="11.5" fill="#444">• /status reports on/off, whether codes are pasted, and ms left before idle-off.</text>
+
+  <rect x="690" y="450" width="560" height="140" rx="9" fill="#ffffff" stroke="#c9c9c2" stroke-width="1.5"/>
+  <text x="712" y="480" font-size="14" font-weight="700" fill="#111">Paste these four after learning</text>
+  <text x="712" y="508" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#111">CODE_ON · CODE_OFF · CODE_BITS · CODE_PROTOCOL</text>
+  <text x="712" y="532" font-size="11.5" fill="#444">Zero codes mean the sketch says so on serial and refuses to transmit,</text>
+  <text x="712" y="554" font-size="11.5" fill="#444">rather than silently doing nothing.</text>
+  <text x="712" y="578" font-size="11.5" fill="#444">The FS1000A draws ~30 mA in bursts; USB power is ample.</text>
+</svg>

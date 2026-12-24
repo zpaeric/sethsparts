@@ -24,8 +24,9 @@ cabinet. New in `inventory/views/lights.py` and `config/settings.py`:
   strip animation is still being sent.
 - Drawer-level locates send bin `0`, which blanks the right-hand pair rather than guessing.
 
-The gateway and display sketches live outside this repo, in `esp32-bin-display/` on the
-owner's machines.
+The gateway and display sketches are in `firmware/` here, with their wiring diagrams; the
+gateway board (Rev 1.2 gerbers) is in `hardware/gateway-433/`. The gateway sketch is published
+with placeholder WiFi credentials — set yours locally and never commit the real password.
 
 ### LED controller and strips
 

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1400" height="860" fill="#ffffff"/>
+
+  <text x="40" y="52" font-size="30" font-weight="bold" fill="#111">Gateway — 74AHCT1G125, supply filter removed</text>
+  <text x="40" y="84" font-size="17" fill="#555">One single-gate shifter on GPIO 25 drives the 433 module at 5 V. C1, C2 and the ferrite bead are gone; the 5 V feed goes straight to the module.</text>
+
+  <!-- rails -->
+  <line x1="300" y1="150" x2="1120" y2="150" stroke="#b3261e" stroke-width="4"/>
+  <text x="250" y="156" font-size="17" font-weight="bold" fill="#b3261e">+5 V</text>
+  <line x1="120" y1="640" x2="1180" y2="640" stroke="#111" stroke-width="4"/>
+  <text x="1186" y="646" font-size="17" font-weight="bold" fill="#111">GND</text>
+
+  <!-- ESP32 -->
+  <rect x="60" y="250" width="250" height="290" rx="10" fill="#f7f7f7" stroke="#111" stroke-width="3"/>
+  <text x="78" y="282" font-size="18" font-weight="bold" fill="#111">ESP32</text>
+  <text x="78" y="300" font-size="12" fill="#666">devkit, USB powered</text>
+
+  <text x="72" y="336" font-size="14" fill="#111">VIN 5 V</text>
+  <line x1="310" y1="330" x2="330" y2="330" stroke="#b3261e" stroke-width="3"/>
+  <line x1="330" y1="330" x2="330" y2="150" stroke="#b3261e" stroke-width="3"/>
+
+  <text x="72" y="396" font-size="14" fill="#111">GPIO 25</text>
+  <line x1="310" y1="390" x2="400" y2="390" stroke="#1a56c4" stroke-width="3"/>
+
+  <text x="72" y="486" font-size="14" fill="#111">GND</text>
+  <line x1="310" y1="480" x2="348" y2="480" stroke="#111" stroke-width="3"/>
+  <line x1="348" y1="480" x2="348" y2="640" stroke="#111" stroke-width="3"/>
+
+  <!-- gate -->
+  <rect x="400" y="280" width="260" height="220" rx="10" fill="#eef3ff" stroke="#1a56c4" stroke-width="3"/>
+  <text x="416" y="310" font-size="17" font-weight="bold" fill="#111">74AHCT1G125</text>
+  <text x="416" y="328" font-size="11" fill="#666">SOT-23-5</text>
+
+  <text x="412" y="382" font-size="15" font-weight="bold" fill="#1a56c4">A (2)</text>
+  <text x="648" y="382" font-size="15" font-weight="bold" fill="#b3261e" text-anchor="end">Y (4)</text>
+  <text x="412" y="428" font-size="12" fill="#111">OE# (1)</text>
+  <text x="648" y="306" font-size="12" fill="#b3261e" text-anchor="end">VCC (5)</text>
+  <text x="412" y="486" font-size="12" fill="#111">GND (3)</text>
+
+  <!-- OE# to ground -->
+  <line x1="400" y1="422" x2="376" y2="422" stroke="#111" stroke-width="2.5"/>
+  <line x1="376" y1="422" x2="376" y2="640" stroke="#111" stroke-width="2.5"/>
+
+  <!-- gate power -->
+  <line x1="530" y1="280" x2="530" y2="150" stroke="#b3261e" stroke-width="3"/>
+  <line x1="530" y1="500" x2="530" y2="640" stroke="#111" stroke-width="3"/>
+
+  <!-- output to module, with the RC that made it work -->
+  <line x1="660" y1="390" x2="880" y2="390" stroke="#b3261e" stroke-width="3"/>
+  <!-- optional pull-down: pads fitted, part left off -->
+  <circle cx="700" cy="390" r="5" fill="#b3261e"/>
+  <line x1="700" y1="390" x2="700" y2="430" stroke="#111" stroke-width="3"/>
+  <rect x="674" y="430" width="52" height="76" fill="#fff" stroke="#888" stroke-width="3" stroke-dasharray="9 7"/>
+  <line x1="700" y1="506" x2="700" y2="640" stroke="#111" stroke-width="3"/>
+  <text x="734" y="462" font-size="12" font-weight="bold" fill="#777">10 kΩ</text>
+  <text x="734" y="478" font-size="10" fill="#999">optional · DNP</text>
+
+  <!-- fitted capacitor -->
+  <circle cx="830" cy="390" r="5" fill="#b3261e"/>
+  <line x1="830" y1="390" x2="830" y2="560" stroke="#111" stroke-width="3"/>
+  <line x1="802" y1="560" x2="858" y2="560" stroke="#111" stroke-width="3"/>
+  <line x1="802" y1="576" x2="858" y2="576" stroke="#111" stroke-width="3"/>
+  <line x1="830" y1="576" x2="830" y2="640" stroke="#111" stroke-width="3"/>
+  <text x="734" y="556" font-size="12" font-weight="bold" fill="#111">0.068 µF</text>
+
+  <!-- module -->
+  <rect x="880" y="280" width="250" height="190" rx="10" fill="#fff6ee" stroke="#c86a1a" stroke-width="3"/>
+  <text x="898" y="310" font-size="17" font-weight="bold" fill="#111">FS1000A</text>
+  <text x="898" y="328" font-size="11" fill="#666">433.92 MHz</text>
+  <text x="892" y="382" font-size="15" font-weight="bold" fill="#1a56c4">DATA</text>
+  <text x="1108" y="310" font-size="12" fill="#b3261e" text-anchor="end">VCC</text>
+  <text x="892" y="452" font-size="13" fill="#111">GND</text>
+  <text x="1108" y="430" font-size="13" fill="#111" text-anchor="end">ANT</text>
+
+  <line x1="1000" y1="280" x2="1000" y2="150" stroke="#b3261e" stroke-width="3"/>
+  <line x1="1000" y1="470" x2="1000" y2="640" stroke="#111" stroke-width="3"/>
+
+  <line x1="1130" y1="424" x2="1270" y2="424" stroke="#111" stroke-width="4"/>
+  <text x="1140" y="412" font-size="12" fill="#666">17.3 cm</text>
+  <text x="1140" y="446" font-size="12" fill="#666">straight wire</text>
+
+  <!-- test points: open circles on the node, one pad on the board -->
+  <circle cx="1000" cy="205" r="8" fill="#fff" stroke="#0a7d3f" stroke-width="3"/>
+  <text x="1016" y="210" font-size="13" font-weight="bold" fill="#0a7d3f">TP1 +5 V</text>
+
+  <circle cx="1100" cy="640" r="8" fill="#fff" stroke="#0a7d3f" stroke-width="3"/>
+  <text x="1112" y="628" font-size="13" font-weight="bold" fill="#0a7d3f">TP2 GND</text>
+
+  <circle cx="360" cy="390" r="8" fill="#fff" stroke="#0a7d3f" stroke-width="3"/>
+  <text x="330" y="414" font-size="13" font-weight="bold" fill="#0a7d3f">TP3 in</text>
+
+  <circle cx="770" cy="390" r="8" fill="#fff" stroke="#0a7d3f" stroke-width="3"/>
+  <text x="726" y="362" font-size="13" font-weight="bold" fill="#0a7d3f">TP4 DATA</text>
+
+  <!-- notes -->
+  <rect x="60" y="690" width="620" height="140" rx="10" fill="#fff8e6" stroke="#d6a400" stroke-width="2"/>
+  <text x="78" y="718" font-size="15" font-weight="bold" fill="#111">Do not drop the cap on DATA</text>
+  <text x="78" y="742" font-size="13" fill="#333">0.068 µF from DATA to GND at the module is what made it key. Without it</text>
+  <text x="78" y="762" font-size="13" fill="#333">six modules looked dead: the pin floated and only worked when a finger touched it.</text>
+  <text x="78" y="786" font-size="13" fill="#333">No pull-down is needed: GPIO 25 is push-pull and always drives the node.</text>
+  <text x="78" y="810" font-size="13" fill="#333">The chip has one gate; no unused inputs to tie off.</text>
+
+  <rect x="700" y="690" width="640" height="170" rx="10" fill="#f3f3f3" stroke="#ccc" stroke-width="2"/>
+  <text x="720" y="718" font-size="15" font-weight="bold" fill="#111">What changed from the previous drawing</text>
+  <text x="720" y="742" font-size="13" fill="#333">· C1, C2 and the ferrite bead are gone — 5 V goes straight to the module VCC.</text>
+  <text x="720" y="762" font-size="13" fill="#333">· 74AHCT125 (14-pin) replaced by 74AHCT1G125 (5-pin, one gate).</text>
+  <text x="720" y="782" font-size="13" fill="#333">· OE# is pin 1 and must be tied to GND, or Y stays high-impedance.</text>
+  <text x="720" y="802" font-size="13" fill="#333">· The 10 kΩ pull-down is fitted as pads only — DNP, marked with a dashed outline.</text>
+  <text x="720" y="822" font-size="13" fill="#333">· One 0.068 µF from DATA to GND remains; out at Y is 0–5 V.</text>
+  <text x="720" y="842" font-size="13" fill="#0a7d3f">· TP1–TP4 are 1 mm pads: +5 V, GND, gate input, module-side DATA.</text>
+</svg>

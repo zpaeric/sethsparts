@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 660" width="1300" height="660" font-family="ui-sans-serif, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+  <rect width="1300" height="660" fill="#fbfbf9"/>
+  <text x="44" y="48" font-size="25" font-weight="700" fill="#111">MX-RM-5V divider — receive at 5 V, data at 3.3 V</text>
+  <text x="44" y="72" font-size="13" fill="#666">The receiver works far better at 5 V, but its DATA pin swings to its supply. Two resistors bring that down to a level the ESP32 can take.</text>
+
+  <!-- ============ ESP32 ============ -->
+  <rect x="60" y="120" width="260" height="280" rx="9" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <text x="80" y="150" font-size="14.5" font-weight="700" fill="#111">ESP32</text>
+  <g font-size="12.5" fill="#111">
+    <text x="86" y="176">5 V</text><text x="296" y="176" text-anchor="end" fill="#a12b1e" font-weight="600">5 V</text>
+    <text x="86" y="246">GPIO 27</text><text x="296" y="246" text-anchor="end" fill="#1f4faa" font-weight="600">data in</text>
+    <text x="86" y="356">GND</text><text x="296" y="356" text-anchor="end" fill="#444">0 V</text>
+  </g>
+
+  <!-- ============ receiver ============ -->
+  <rect x="900" y="120" width="340" height="280" rx="9" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <text x="920" y="150" font-size="14.5" font-weight="700" fill="#111">MX-RM-5V</text>
+  <text x="920" y="168" font-size="10.5" fill="#777">4 pins: the two middle ones are both DATA</text>
+  <g font-size="12.5" fill="#111">
+    <text x="920" y="196">VCC</text><text x="1220" y="196" text-anchor="end" fill="#a12b1e">5 V</text>
+    <text x="920" y="266">DATA</text><text x="1220" y="266" text-anchor="end" fill="#1f4faa">out, 0–5 V</text>
+    <text x="920" y="356">GND</text><text x="1220" y="356" text-anchor="end" fill="#444">GND</text>
+  </g>
+  <text x="920" y="390" font-size="10.5" fill="#777">ANT → 17.3 cm straight wire</text>
+  <text x="700" y="470" font-size="10.5" fill="#777">optional: 100 nF across the receiver's VCC and GND, at the module</text>
+
+  <!-- ============ wires ============ -->
+  <line x1="320" y1="170" x2="900" y2="170" stroke="#a12b1e" stroke-width="2.5"/>
+  <line x1="900" y1="240" x2="790" y2="240" stroke="#1f4faa" stroke-width="2.5"/>
+  <line x1="320" y1="240" x2="620" y2="240" stroke="#1f4faa" stroke-width="2.5"/>
+  <line x1="620" y1="240" x2="700" y2="240" stroke="#1f4faa" stroke-width="2.5"/>
+  <line x1="620" y1="240" x2="620" y2="296" stroke="#1f4faa" stroke-width="2.5"/>
+  <line x1="620" y1="386" x2="620" y2="440" stroke="#1f4faa" stroke-width="2.5"/>
+
+  <!-- 10k in series -->
+  <rect x="700" y="226" width="90" height="28" rx="3" fill="#fff" stroke="#1f4faa" stroke-width="2"/>
+  <text x="745" y="220" font-size="12" font-weight="700" fill="#1f4faa" text-anchor="middle">10 kΩ</text>
+  <line x1="700" y1="240" x2="790" y2="240" stroke="#1f4faa" stroke-width="2.5"/>
+
+  <!-- 20k to ground -->
+  <rect x="604" y="296" width="32" height="90" rx="3" fill="#fff" stroke="#1f4faa" stroke-width="2"/>
+  <text x="650" y="346" font-size="12" font-weight="700" fill="#1f4faa">20 kΩ</text>
+
+  <!-- ground bus -->
+  <line x1="190" y1="440" x2="980" y2="440" stroke="#333" stroke-width="2.5"/>
+  <line x1="190" y1="356" x2="190" y2="440" stroke="#333" stroke-width="2.5"/>
+  <line x1="970" y1="356" x2="970" y2="440" stroke="#333" stroke-width="2.5"/>
+  <line x1="585" y1="440" x2="585" y2="466" stroke="#333" stroke-width="2.5"/>
+  <line x1="565" y1="466" x2="605" y2="466" stroke="#333" stroke-width="2.5"/>
+  <line x1="571" y1="476" x2="599" y2="476" stroke="#333" stroke-width="2.5"/>
+  <line x1="578" y1="486" x2="592" y2="486" stroke="#333" stroke-width="2.5"/>
+  <text x="615" y="482" font-size="11" fill="#666">common ground</text>
+
+
+  <!-- ============ notes ============ -->
+  <rect x="60" y="520" width="580" height="115" rx="9" fill="#fff" stroke="#c9c9c2" stroke-width="1.5"/>
+  <text x="80" y="548" font-size="13.5" font-weight="700" fill="#111">The arithmetic</text>
+  <text x="80" y="572" font-size="12" fill="#444">5 V × 20 / (10 + 20) = 3.33 V at GPIO 27 — inside the ESP32's 3.3 V logic.</text>
+  <text x="80" y="594" font-size="12" fill="#444">Roughly 167 µA through the divider: no measurable load on the receiver's output.</text>
+  <text x="80" y="616" font-size="12" fill="#444">Any pair with the same 1:2 ratio works — 4.7 k / 10 k, or 22 k / 47 k for less load.</text>
+
+  <rect x="680" y="520" width="560" height="115" rx="9" fill="#fff" stroke="#c9c9c2" stroke-width="1.5"/>
+  <text x="700" y="548" font-size="13.5" font-weight="700" fill="#111">Why not just run it at 3.3 V</text>
+  <text x="700" y="572" font-size="12" fill="#444">Most of these receivers are half-deaf below ~4.5 V: they decode part of a burst and</text>
+  <text x="700" y="592" font-size="12" fill="#444">report wandering bit lengths. That is fine for a doorbell and useless for reading</text>
+  <text x="700" y="612" font-size="12" fill="#444">a code you intend to replay later. 5 V plus two resistors avoids the whole problem.</text>
+</svg>

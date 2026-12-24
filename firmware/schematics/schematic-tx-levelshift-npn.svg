@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1400" height="820" fill="#ffffff"/>
+
+  <text x="40" y="52" font-size="30" font-weight="bold" fill="#111">Transistor level shift — one NPN, inverting</text>
+  <text x="40" y="84" font-size="17" fill="#555">The transistor version of the AHCT125: 3.3 V in, 5 V out. It inverts, so the firmware must send the opposite level.</text>
+
+  <!-- rails -->
+  <line x1="200" y1="110" x2="900" y2="110" stroke="#b3261e" stroke-width="4"/>
+  <text x="150" y="116" font-size="17" font-weight="bold" fill="#b3261e">+5 V</text>
+  <line x1="140" y1="640" x2="1000" y2="640" stroke="#111" stroke-width="4"/>
+  <text x="1006" y="646" font-size="17" font-weight="bold" fill="#111">GND</text>
+
+  <!-- input -->
+  <text x="60" y="352" font-size="15" font-weight="bold" fill="#1a56c4">GPIO 25</text>
+  <line x1="60" y1="366" x2="200" y2="366" stroke="#1a56c4" stroke-width="3"/>
+  <rect x="200" y="340" width="90" height="52" fill="#fff" stroke="#111" stroke-width="3"/>
+  <text x="204" y="330" font-size="14" font-weight="bold" fill="#111">4.7 kΩ</text>
+  <line x1="290" y1="366" x2="450" y2="366" stroke="#111" stroke-width="3"/>
+
+  <!-- base pull-down -->
+  <line x1="380" y1="366" x2="380" y2="410" stroke="#111" stroke-width="3"/>
+  <rect x="354" y="410" width="52" height="80" fill="#fff" stroke="#111" stroke-width="3"/>
+  <text x="416" y="446" font-size="14" font-weight="bold" fill="#111">10 kΩ</text>
+  <text x="416" y="464" font-size="12" fill="#666">keeps it off</text>
+  <line x1="380" y1="490" x2="380" y2="640" stroke="#111" stroke-width="3"/>
+
+  <!-- transistor -->
+  <circle cx="520" cy="366" r="52" fill="none" stroke="#111" stroke-width="3"/>
+  <line x1="492" y1="336" x2="492" y2="396" stroke="#111" stroke-width="5"/>
+  <line x1="450" y1="366" x2="492" y2="366" stroke="#111" stroke-width="3"/>
+  <line x1="492" y1="350" x2="548" y2="312" stroke="#111" stroke-width="3"/>
+  <line x1="492" y1="382" x2="548" y2="420" stroke="#111" stroke-width="3"/>
+  <polygon points="548,420 530,412 538,402" fill="#111"/>
+  <text x="600" y="352" font-size="15" font-weight="bold" fill="#111">Q1</text>
+  <text x="600" y="372" font-size="12" fill="#666">2N3904 / BC547</text>
+
+  <!-- collector up to 5V, and out to module -->
+  <line x1="548" y1="312" x2="548" y2="260" stroke="#111" stroke-width="3"/>
+  <circle cx="548" cy="260" r="6" fill="#111"/>
+  <line x1="548" y1="260" x2="548" y2="200" stroke="#111" stroke-width="3"/>
+  <rect x="522" y="200" width="52" height="0" fill="none"/>
+  <rect x="522" y="120" width="52" height="80" fill="#fff" stroke="#111" stroke-width="3"/>
+  <line x1="548" y1="110" x2="548" y2="120" stroke="#b3261e" stroke-width="3"/>
+  <text x="584" y="150" font-size="14" font-weight="bold" fill="#111">4.7 kΩ</text>
+  <text x="584" y="168" font-size="12" fill="#666">pull-up to 5 V</text>
+
+  <line x1="548" y1="260" x2="760" y2="260" stroke="#b3261e" stroke-width="3"/>
+  <text x="600" y="250" font-size="13" fill="#b3261e">0 – 5 V out</text>
+
+  <!-- emitter to ground -->
+  <line x1="548" y1="420" x2="548" y2="640" stroke="#111" stroke-width="3"/>
+
+  <!-- module -->
+  <rect x="760" y="210" width="320" height="150" rx="10" fill="#fff6ee" stroke="#c86a1a" stroke-width="3"/>
+  <text x="778" y="242" font-size="18" font-weight="bold" fill="#111">FS1000A</text>
+  <text x="778" y="262" font-size="12" fill="#666">433.92 MHz transmitter</text>
+  <text x="772" y="296" font-size="15" font-weight="bold" fill="#1a56c4">DATA</text>
+  <text x="772" y="330" font-size="13" fill="#111">VCC → 5 V · GND → common</text>
+
+  <!-- inversion note -->
+  <rect x="760" y="400" width="560" height="120" rx="10" fill="#fff8e6" stroke="#d6a400" stroke-width="2"/>
+  <text x="780" y="428" font-size="15" font-weight="bold" fill="#111">Input high → output low</text>
+  <text x="780" y="452" font-size="13" fill="#333">The module keys on a HIGH, so a GPIO HIGH now means carrier OFF. Either invert the</text>
+  <text x="780" y="472" font-size="13" fill="#333">logic in firmware (send LOW to transmit), or add a second identical stage — Q2 inverts</text>
+  <text x="780" y="492" font-size="13" fill="#333">it back, giving a non-inverting shifter with two transistors and six resistors.</text>
+
+  <!-- comparison -->
+  <rect x="60" y="690" width="1260" height="100" rx="10" fill="#f3f3f3" stroke="#ccc" stroke-width="2"/>
+  <text x="80" y="716" font-size="15" font-weight="bold" fill="#111">Discrete vs the chip</text>
+  <text x="80" y="740" font-size="13" fill="#333">One NPN + 3 resistors ≈ 4 parts, inverts, adds ~1 µs of delay. The AHCT125 is one part, non-inverting, 4 gates, and no
+  logic change — on a PCB it is smaller and simpler than the discrete version.</text>
+  <text x="80" y="764" font-size="13" fill="#333">Where the discrete wins: a single spare 2N3904 in a drawer, or when you need a 5 V driver and have no AHCT in stock.</text>
+</svg>

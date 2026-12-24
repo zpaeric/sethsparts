@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="880" viewBox="0 0 1400 880" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1400" height="880" fill="#ffffff"/>
+
+  <text x="40" y="52" font-size="30" font-weight="bold" fill="#111">Rail sense across a separate supply — optocoupler, not a divider</text>
+  <text x="40" y="84" font-size="17" fill="#555">The 60 A supply and the gateway do not share a ground and are not next to each other. A PC817 carries the "on" state across with no shared reference.</text>
+
+  <!-- two grounds -->
+  <text x="120" y="140" font-size="14" font-weight="bold" fill="#666">SUPPLY SIDE — separate ground</text>
+  <text x="880" y="140" font-size="14" font-weight="bold" fill="#666">GATEWAY SIDE — its own ground</text>
+
+  <!-- rail side -->
+  <line x1="120" y1="200" x2="560" y2="200" stroke="#b3261e" stroke-width="4"/>
+  <text x="60" y="206" font-size="17" font-weight="bold" fill="#b3261e">+5 V</text>
+  <text x="130" y="188" font-size="12" fill="#666">the switched rail</text>
+
+  <line x1="300" y1="200" x2="300" y2="250" stroke="#111" stroke-width="3"/>
+  <rect x="274" y="250" width="52" height="96" fill="#fff" stroke="#111" stroke-width="3"/>
+  <text x="336" y="290" font-size="15" font-weight="bold" fill="#111">1.5 kΩ</text>
+  <text x="336" y="308" font-size="12" fill="#666">≈2.5 mA through the LED</text>
+  <line x1="300" y1="346" x2="300" y2="400" stroke="#111" stroke-width="3"/>
+
+  <!-- optocoupler -->
+  <rect x="200" y="400" width="240" height="200" rx="8" fill="#fff6ee" stroke="#c86a1a" stroke-width="3"/>
+  <text x="216" y="428" font-size="17" font-weight="bold" fill="#111">PC817</text>
+
+  <!-- LED symbol inside -->
+  <line x1="300" y1="400" x2="300" y2="470" stroke="#111" stroke-width="3"/>
+  <polygon points="282,470 318,470 300,500" fill="#c86a1a"/>
+  <line x1="282" y1="500" x2="318" y2="500" stroke="#c86a1a" stroke-width="3"/>
+  <line x1="300" y1="500" x2="300" y2="560" stroke="#111" stroke-width="3"/>
+  <text x="208" y="476" font-size="12" fill="#c86a1a">1</text>
+  <text x="208" y="512" font-size="12" fill="#c86a1a">2</text>
+
+  <!-- transistor side -->
+  <line x1="392" y1="430" x2="392" y2="470" stroke="#111" stroke-width="3"/>
+  <line x1="372" y1="470" x2="412" y2="470" stroke="#111" stroke-width="3"/>
+  <line x1="392" y1="470" x2="392" y2="530" stroke="#111" stroke-width="3"/>
+  <line x1="372" y1="530" x2="412" y2="530" stroke="#111" stroke-width="3"/>
+  <line x1="392" y1="530" x2="392" y2="570" stroke="#111" stroke-width="3"/>
+  <text x="420" y="466" font-size="12" fill="#c86a1a">4</text>
+  <text x="420" y="540" font-size="12" fill="#c86a1a">5</text>
+
+  <!-- LED cathode to supply ground -->
+  <line x1="300" y1="560" x2="300" y2="700" stroke="#111" stroke-width="3"/>
+
+  <!-- collector to 3.3 V -->
+  <line x1="392" y1="430" x2="392" y2="240" stroke="#1a56c4" stroke-width="3"/>
+  <line x1="392" y1="240" x2="470" y2="240" stroke="#1a56c4" stroke-width="3"/>
+  <text x="476" y="246" font-size="14" font-weight="bold" fill="#1a56c4">3.3 V (ESP32)</text>
+
+  <!-- emitter to GPIO -->
+  <line x1="392" y1="570" x2="392" y2="620" stroke="#1a56c4" stroke-width="3"/>
+  <line x1="392" y1="620" x2="880" y2="620" stroke="#1a56c4" stroke-width="3"/>
+  <text x="640" y="608" font-size="14" fill="#1a56c4">GPIO 34 — high when the rail is live</text>
+
+  <circle cx="620" cy="620" r="6" fill="#1a56c4"/>
+
+  <!-- pull-down -->
+  <line x1="620" y1="620" x2="620" y2="660" stroke="#111" stroke-width="3"/>
+  <rect x="594" y="660" width="52" height="80" fill="#fff" stroke="#111" stroke-width="3"/>
+  <text x="656" y="700" font-size="14" font-weight="bold" fill="#111">10 kΩ</text>
+  <text x="656" y="718" font-size="12" fill="#666">holds the pin low when off</text>
+  <line x1="620" y1="740" x2="620" y2="790" stroke="#111" stroke-width="3"/>
+
+  <!-- ESP32 -->
+  <rect x="880" y="560" width="300" height="120" rx="10" fill="#f7f7f7" stroke="#111" stroke-width="3"/>
+  <text x="900" y="592" font-size="17" font-weight="bold" fill="#111">ESP32 gateway</text>
+  <text x="900" y="616" font-size="14" font-weight="bold" fill="#1a56c4">GPIO 34</text>
+  <text x="900" y="638" font-size="12" fill="#666">input only · no pull-up needed</text>
+  <text x="900" y="660" font-size="12" fill="#666">reports rail_mv in /status</text>
+
+  <!-- grounds -->
+  <line x1="120" y1="700" x2="560" y2="700" stroke="#111" stroke-width="4"/>
+  <text x="120" y="726" font-size="13" fill="#111">supply GND</text>
+  <line x1="120" y1="790" x2="1200" y2="790" stroke="#111" stroke-width="4" stroke-dasharray="14 10"/>
+  <text x="1000" y="816" font-size="13" fill="#111">gateway GND — NOT connected to the supply ground</text>
+
+  <!-- notes -->
+  <rect x="700" y="180" width="640" height="150" rx="10" fill="#fafafa" stroke="#ccc" stroke-width="2"/>
+  <text x="720" y="208" font-size="15" font-weight="bold" fill="#111">Why this instead of a divider</text>
+  <text x="720" y="232" font-size="13" fill="#333">A divider puts a 3 V analog level on a long wire between two grounds that sit at</text>
+  <text x="720" y="252" font-size="13" fill="#333">different potentials. Noise, ground current and cable length all land in your reading.</text>
+  <text x="720" y="276" font-size="13" fill="#333">The opto transfers a current, not a voltage: 20 m of wire works, and a fault on the</text>
+  <text x="720" y="296" font-size="13" fill="#333">supply side cannot reach the ESP32 at all.</text>
+
+  <rect x="700" y="360" width="640" height="150" rx="10" fill="#f3f3f3" stroke="#ccc" stroke-width="2"/>
+  <text x="720" y="388" font-size="15" font-weight="bold" fill="#111">Reading it in firmware</text>
+  <text x="720" y="412" font-size="13" fill="#333">digitalRead(34): HIGH = supply live, LOW = off. No ADC, no calibration, no drift.</text>
+  <text x="720" y="436" font-size="13" fill="#333">If you still want a voltage figure, keep the divider at the supply and feed the opto's</text>
+  <text x="720" y="456" font-size="13" fill="#333">LED from the tap — but for "is it on", one GPIO is enough.</text>
+  <text x="720" y="480" font-size="13" fill="#333">Any opto works: PC817, 4N35, LTV-817. 1 kΩ gives ~3.8 mA if the LED looks dim.</text>
+</svg>
