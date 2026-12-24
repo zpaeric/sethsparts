@@ -5,8 +5,7 @@ seven-segment displays**, one for the row and one for the column (or drawer ordi
 powered from +5 V.
 
 Sibling of the gateway board (`hardware/gateway-433/`): the gateway sends the location over
-ESP-NOW, this board shows it. It is *not* the trailer readout — that one uses four WS2812 LEDs
-and is a different board.
+ESP-NOW, this board shows it.
 
 ## Files
 
